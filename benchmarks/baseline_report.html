@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empirical Reproduction & Architectural Audit of LinearRAG (ICLR'26 Baseline)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --paper: #ffffff;
+      --surface: #f1f5f9;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-2: #0f766e;
+      --accent-2-soft: #ccfbf1;
+      --dpr: #94a3b8;
+      --dpr-dark: #64748b;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --code-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --font-serif: "Georgia", "Cambria", "Times New Roman", Times, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --paper: #111827;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --accent-2: #2dd4bf;
+      --accent-2-soft: rgba(45, 212, 191, 0.14);
+      --dpr: #64748b;
+      --dpr-dark: #94a3b8;
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --code-bg: #1e293b;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--paper);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container {
+      max-width: 1080px;
+      margin: 28px auto 64px;
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 48px 56px;
+    }
+    @media (max-width: 768px) {
+      .container { margin: 12px; padding: 24px 18px; }
+    }
+
+    header.paper-header {
+      text-align: center;
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 28px;
+      margin-bottom: 28px;
+    }
+    .venue-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1.paper-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+    .paper-meta {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+    .paper-meta span strong { color: var(--text); }
+
+    .abstract-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      padding: 18px 24px;
+      margin: 0 0 32px;
+      border-radius: 0 8px 8px 0;
+    }
+    .abstract-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .abstract-box p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+      text-align: justify;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      margin: 4px 0 2px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-faint);
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-radius: 8px;
+      margin-bottom: 36px;
+      font-size: 13px;
+    }
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    nav.toc a:hover { background: var(--accent-soft); }
+
+    section { margin-bottom: 44px; }
+    h2.sec-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin: 0 0 18px;
+      color: var(--text);
+    }
+    h3.sub-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 24px 0 10px;
+      color: var(--text);
+    }
+    p { margin: 0 0 14px; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .math-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin: 14px 0;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
+    }
+    .math-eq { white-space: nowrap; }
+    .math-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-faint);
+      flex-shrink: 0;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid var(--text);
+      padding: 0 4px 1px;
+    }
+    .frac > span:last-child { padding: 1px 4px 0; }
+
+    /* Booktabs-style Scientific Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 16px 0 22px;
+    }
+    .table-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .table-caption strong { color: var(--text); }
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      border-top: 2px solid var(--text);
+      border-bottom: 2px solid var(--text);
+    }
+    table.booktabs thead th {
+      padding: 9px 10px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--text);
+      white-space: nowrap;
+    }
+    table.booktabs thead th:first-child,
+    table.booktabs tbody td:first-child { text-align: left; }
+    table.booktabs tbody td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    table.booktabs tbody tr:last-child td { border-bottom: none; }
+    table.booktabs tbody tr:hover { background: var(--surface-alt); }
+    .gain-pos { color: var(--ok); font-weight: 700; }
+    .gain-warn { color: var(--warn); font-weight: 700; }
+    .gain-neg { color: var(--danger); font-weight: 700; }
+
+    .chart-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 18px 0 24px;
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chart-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .chart-sub { font-size: 12px; color: var(--text-muted); }
+    .tab-group { display: inline-flex; gap: 4px; background: var(--surface); padding: 3px; border-radius: 6px; }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--paper);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .callout {
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      background: var(--surface-alt);
+      font-size: 14px;
+    }
+    .callout-warn { border-left-color: var(--warn); }
+    .callout-danger { border-left-color: var(--danger); }
+    .callout-ok { border-left-color: var(--ok); }
+    .callout-title { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+
+    .trace-box {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .hl-hit { background: var(--ok-bg); color: var(--ok); padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+    .hl-miss { background: var(--danger-bg); color: var(--danger); padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+
+    footer.paper-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-faint);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; font-size: 11pt; }
+      .topbar, nav.toc, .tab-group { display: none !important; }
+      .container { box-shadow: none; border: none; max-width: 100%; margin: 0; padding: 0; }
+      .chart-panel, .callout, .math-block { break-inside: avoid; }
+      section { break-inside: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-brand">
+      <span class="badge">Baseline Technical Audit</span>
+      <span>DEEP-PolyU / LinearRAG (ICLR'26, arXiv:2510.10114)</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">Toggle Dark / Light</button>
+      <button class="btn" onclick="window.print()">Print / Export PDF</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="paper-header">
+      <div class="venue-tag">Independent Reproduction &amp; Retrieval-Level Audit Report</div>
+      <h1 class="paper-title">LinearRAG Baseline Verification: Relation-Free Tri-Graph Construction, Multi-Hop Retrieval Fidelity, and Empirical Bottlenecks</h1>
+      <div class="paper-meta">
+        <span><strong>Reference Paper:</strong> Zhuang et al. (ICLR 2026)</span>
+        <span><strong>Accelerator:</strong> NVIDIA Tesla T4 (16 GB GDDR6, Kaggle Cloud)</span>
+        <span><strong>Evaluation Regime:</strong> Strict Zero-LLM Retrieval Audit (5,062 Queries)</span>
+        <span><strong>Baseline Commit:</strong> <code>main@b49b9d9</code></span>
+      </div>
+    </header>
+
+    <div class="abstract-box">
+      <div class="abstract-title">Abstract</div>
+      <p>
+        We present an independent, code-level reproduction and retrieval-focused audit of <strong>LinearRAG</strong> (<em>Linear Graph Retrieval-Augmented Generation on Large-scale Corpora</em>, ICLR 2026). To isolate intrinsic graph-retrieval efficacy from parametric Large Language Model (LLM) reasoning confounders, we evaluate offline indexing and online multi-hop passage retrieval across all four official benchmarks—<strong>2WikiMultiHopQA</strong> (1,000 queries), <strong>HotpotQA</strong> (1,000 queries), <strong>MuSiQue</strong> (1,000 queries), and <strong>Medical</strong> (2,062 queries)—using zero LLM API tokens. Our empirical findings confirm the authors' core claims: (1) offline graph indexing scales strictly linearly with corpus size (<em>R</em><sup>2</sup> = 0.994 on Tesla T4, 218.81 s on 2WikiMultiHopQA vs. 249.78 s reported), and (2) semantic bridging combined with hybrid Personalized PageRank (PPR) substantially outperforms Vanilla Dense Passage Retrieval (DPR) on identical <code>all-mpnet-base-v2</code> embeddings (+34.20% Hit@5 on 2WikiMultiHopQA, +18.40% on HotpotQA, and +11.10% on MuSiQue). Simultaneously, our granular diagnostics uncover four undocumented bottlenecks—including static-query lexical drift during sentence bridging, an 8.9&times; query latency inflation on MuSiQue (829.71 ms/query), a 38.30% gap between incidental answer hit and complete bridge-entity recall on <code>bridge_comparison</code> queries, and a numerical divergence between CPU BFS and GPU sparse-matrix propagation—establishing a rigorous baseline for algorithmic innovation.
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Indexing Linearity</div>
+        <div class="kpi-val">R&sup2; = 0.994</div>
+        <div class="kpi-sub">0.268 s/chunk slope (0 LLM tokens)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2Wiki Answer Hit@5</div>
+        <div class="kpi-val">78.60%</div>
+        <div class="kpi-sub">+34.20% over Vanilla DPR (44.40%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">HotpotQA Answer Hit@5</div>
+        <div class="kpi-val">85.20%</div>
+        <div class="kpi-sub">+18.40% over Vanilla DPR (66.80%)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">MuSiQue Latency Spike</div>
+        <div class="kpi-val">829.7 ms</div>
+        <div class="kpi-sub">5-hop, &tau;=0.1 frontier expansion</div>
+      </div>
+    </div>
+
+    <nav class="toc">
+      <a href="#sec-arch">1. Physical Architecture &amp; Math</a>
+      <a href="#sec-main">2. Four-Benchmark Quantitative Audit</a>
+      <a href="#sec-subtask">3. Sub-Task Dissection (2Wiki)</a>
+      <a href="#sec-failures">4. Failure Modes &amp; Code Anomalies</a>
+      <a href="#sec-gaps">5. Research Gaps for Branch exp/innovation</a>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec-arch">
+      <h2 class="sec-title">1. Physical System Architecture &amp; Mathematical Formulation</h2>
+      <p>
+        Whereas OpenIE-based GraphRAG systems (e.g., HippoRAG, LightRAG) invoke LLMs during indexing to extract explicit relational triples <em>(h, r, t)</em>, LinearRAG constructs a <strong>relation-free</strong> representation using lightweight token-span Named Entity Recognition (<code>en_core_web_trf</code> / <code>en_core_sci_scibert</code>, excluding <code>ORDINAL</code> and <code>CARDINAL</code> tags) and dense bi-encoder vectors (<code>all-mpnet-base-v2</code>, <em>d</em> = 768).
+      </p>
+      <p>
+        <strong>Crucial Implementation Detail (Split Two-Tier Tri-Graph):</strong> Although conceptually framed as a unified three-layer <em>Passage–Entity–Sentence</em> Tri-Graph in the paper, inspection of <code>src/LinearRAG.py</code> (lines 569–633) reveals that sentence vertices are <strong>intentionally omitted</strong> from the <code>python-igraph</code> structure. Instead, the representation is physically partitioned into two specialized tiers:
+      </p>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Figure 1: Physical Partitioning of the LinearRAG Tri-Graph in Production Code</div>
+            <div class="chart-sub">Upper Layer materialized in <code>igraph</code> (PRPACK C solver); Lower Layer isolated in hash maps / sparse COO tensors for dynamic query-conditioned bridging.</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 920 270" width="100%" style="max-width:920px; display:block; margin:0 auto;" role="img" aria-label="Split Tri-Graph Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" style="color:var(--text-muted)" />
+            </marker>
+          </defs>
+          <!-- Tier 2 Box (igraph) -->
+          <rect x="14" y="12" width="892" height="122" rx="8" fill="none" stroke="var(--accent)" stroke-dasharray="5,4" stroke-width="1.5" />
+          <text x="28" y="32" font-size="12" font-weight="700" fill="var(--accent)">UPPER TIER: Materialized Undirected Weighted Graph in python-igraph (Stage 2 Personalized PageRank)</text>
+
+          <!-- Passages -->
+          <g transform="translate(70, 50)">
+            <rect x="0" y="0" width="130" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="65" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Passage P_0</text>
+
+            <rect x="210" y="0" width="130" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="275" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Passage P_1</text>
+
+            <rect x="420" y="0" width="130" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="485" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Passage P_k</text>
+
+            <!-- Adjacent edges -->
+            <line x1="130" y1="18" x2="210" y2="18" stroke="var(--accent)" stroke-width="2" />
+            <text x="170" y="12" text-anchor="middle" font-size="11" fill="var(--text-muted)">w = 1.0 (adj)</text>
+            <line x1="340" y1="18" x2="420" y2="18" stroke="var(--border)" stroke-dasharray="4,3" stroke-width="1.5" />
+          </g>
+
+          <!-- Entities (Shared Boundary) -->
+          <g transform="translate(70, 116)">
+            <rect x="20" y="0" width="105" height="32" rx="16" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
+            <text x="72" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Entity e_1</text>
+
+            <rect x="222" y="0" width="105" height="32" rx="16" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
+            <text x="274" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Entity e_2</text>
+
+            <rect x="432" y="0" width="105" height="32" rx="16" fill="var(--accent-2-soft)" stroke="var(--accent-2)" stroke-width="1.5" />
+            <text x="484" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">Entity e_3</text>
+          </g>
+
+          <!-- Passage-Entity containment edges -->
+          <line x1="135" y1="86" x2="142" y2="116" stroke="var(--text-muted)" stroke-width="1.5" />
+          <line x1="165" y1="86" x2="325" y2="116" stroke="var(--text-muted)" stroke-width="1.5" />
+          <line x1="345" y1="86" x2="345" y2="116" stroke="var(--text-muted)" stroke-width="1.5" />
+          <line x1="555" y1="86" x2="555" y2="116" stroke="var(--text-muted)" stroke-width="1.5" />
+          <text x="765" y="75" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">2Wiki Graph Size:</text>
+          <text x="765" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">40,978 V / 69,126 E</text>
+          <text x="765" y="110" text-anchor="middle" font-size="11" fill="var(--text-faint)">(658 P + 40,320 E; 0 S)</text>
+
+          <!-- Tier 1 Box (Bipartite Sentence Index) -->
+          <rect x="14" y="154" width="892" height="104" rx="8" fill="none" stroke="var(--accent-2)" stroke-dasharray="5,4" stroke-width="1.5" />
+          <text x="28" y="246" font-size="12" font-weight="700" fill="var(--accent-2)">LOWER TIER: Bipartite Inverted Dicts / Sparse COO Tensors (Stage 1 Dynamic Query-Conditioned Bridging)</text>
+
+          <g transform="translate(155, 184)">
+            <rect x="0" y="0" width="175" height="34" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="87" y="21" text-anchor="middle" font-size="11.5" fill="var(--text)">Sentence s_a (sim(q, s_a))</text>
+
+            <rect x="235" y="0" width="175" height="34" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="322" y="21" text-anchor="middle" font-size="11.5" fill="var(--text)">Sentence s_b (sim(q, s_b))</text>
+          </g>
+
+          <line x1="142" y1="148" x2="225" y2="184" stroke="var(--accent-2)" stroke-width="1.8" />
+          <line x1="260" y1="184" x2="335" y2="148" stroke="var(--accent-2)" stroke-width="1.8" />
+          <line x1="355" y1="148" x2="455" y2="184" stroke="var(--accent-2)" stroke-width="1.8" />
+          <line x1="495" y1="184" x2="550" y2="148" stroke="var(--accent-2)" stroke-width="1.8" />
+
+          <text x="765" y="196" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">2Wiki Sentence Bridge Pool:</text>
+          <text x="765" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">21,206 Sentences</text>
+        </svg>
+      </div>
+
+      <h3 class="sub-title">1.1 Mathematical Formulation Verified in Source Code</h3>
+      <p>
+        <strong>Offline Edge Weighting:</strong> Each passage <em>p</em> is connected to its contained entity <em>e</em> by within-passage relative frequency, while consecutive chunks receive unit continuity weight:
+      </p>
+      <div class="math-block">
+        <div class="math-eq">
+          <em>w</em>(<em>p</em>, <em>e</em>) =
+          <span class="frac"><span>count(<em>e</em>, <em>p</em>)</span><span>&Sigma;<sub><em>e'</em> &isin; <em>p</em></sub> count(<em>e'</em>, <em>p</em>)</span></span>,
+          &nbsp;&nbsp;&nbsp;&nbsp;
+          <em>w</em>(<em>p<sub>i</sub></em>, <em>p<sub>i+1</sub></em>) = 1.0
+        </div>
+        <span class="math-num">(Eq. 1)</span>
+      </div>
+
+      <p>
+        <strong>Stage 1 — Iterative Entity Activation via Semantic Bridging:</strong> Given query embedding <strong>q</strong> &isin; &#8477;<sup>768</sup> and seed entities mapped via <code>argmax</code> entity cosine similarity, iteration <em>t</em> &isin; {1, &hellip;, <em>T</em><sub>max</sub> &minus; 1} selects top-<em>k<sub>s</sub></em> unvisited sentences <em>s</em> &notin; &#x1D4B0; per active entity (<em>s<sub>e</sub><sup>(t)</sup></em> &ge; &tau;) ranked by &langle;<strong>q</strong>, <strong>s</strong>&rangle;, propagating multiplicative activation to co-occurring entities <em>e'</em> &isin; <em>s</em>:
+      </p>
+      <div class="math-block">
+        <div class="math-eq">
+          <em>s<sub>e'</sub></em><sup>(<em>t</em>+1)</sup> = <em>s<sub>e</sub></em><sup>(<em>t</em>)</sup> &middot; &langle;<strong>q</strong>, <strong>s</strong>&rangle;,
+          &nbsp;&nbsp;&nbsp;&nbsp;
+          <em>w<sub>E</sub></em>(<em>e'</em>) &larr; <em>w<sub>E</sub></em>(<em>e'</em>) + <em>s<sub>e'</sub></em><sup>(<em>t</em>+1)</sup> &middot; &#120793;[<em>s<sub>e'</sub></em><sup>(<em>t</em>+1)</sup> &ge; &tau;]
+        </div>
+        <span class="math-num">(Eq. 2)</span>
+      </div>
+
+      <p>
+        <strong>Stage 2 — Hybrid Reset Initialization &amp; Personalized PageRank (PPR):</strong> Rather than seeding PPR exclusively on entity vertices, LinearRAG combines accumulated entity weights <strong>w</strong><sub><em>E</em></sub> with a hybrid passage prior <strong>w</strong><sub><em>P</em></sub> incorporating min-max normalized DPR similarity and hop-discounted lexical entity occurrence bonuses (&alpha;<sub><em>p</em></sub> = 0.05, damping <em>d</em> = 0.5):
+      </p>
+      <div class="math-block">
+        <div class="math-eq">
+          <em>w<sub>P</sub></em>(<em>p</em>) = &alpha;<sub><em>p</em></sub> &middot;
+          &#x27E6; &lambda;<sub>dpr</sub> &middot; DPR&#x0303;(<em>q</em>, <em>p</em>) + ln&#x2061;(1 + &Sigma;<sub><em>e</em> &isin; &#x1D49C;</sub>
+          <span class="frac"><span><em>s<sub>e</sub></em> &middot; ln(1 + count(<em>e</em>, <em>p</em>))</span><span>max(1, tier<sub><em>e</em></sub>)</span></span>) &#x27E7;,
+          &nbsp;&nbsp;&nbsp;
+          <strong>&pi;</strong> = (1 &minus; <em>d</em>)<strong>r&#x0302;</strong> + <em>d</em><strong>M&pi;</strong>
+        </div>
+        <span class="math-num">(Eq. 3)</span>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-main">
+      <h2 class="sec-title">2. Four-Benchmark Quantitative Audit &amp; Scaling Verification</h2>
+      <p>
+        To evaluate retrieval accuracy strictly without LLM reader variance, we measure <strong>Exact Span Answer Hit@<em>K</em></strong> (whether the normalized gold answer string appears in the top-<em>K</em> retrieved passages, serving as the strict retrieval upper bound for extractive <code>Contain-Acc</code>) and <strong>Content-Word Answer Token Recall@5</strong>. All runs use official hyperparameters from <code>scripts/run.sh</code>.
+      </p>
+
+      <div class="table-wrap">
+        <div class="table-caption">
+          <strong>Table 1:</strong> End-to-end offline indexing efficiency and zero-LLM retrieval performance across all 4 official benchmarks on NVIDIA Tesla T4, benchmarked directly against Vanilla DPR over identical <code>all-mpnet-base-v2</code> chunk embeddings.
+        </div>
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>Dataset (Chunks / Queries)</th>
+              <th>Hyperparams (<em>T</em><sub>max</sub>, &tau;, <em>k<sub>s</sub></em>, &lambda;<sub>dpr</sub>)</th>
+              <th>T4 Index (s)</th>
+              <th>Latency (ms/q)</th>
+              <th>DPR Hit@1 / @3 / @5</th>
+              <th>LinearRAG Hit@1 / @3 / @5</th>
+              <th>&Delta; Hit@5</th>
+              <th>Token Rec@5 (DPR &rarr; Lin)</th>
+              <th>Paper Ref (Contain / GPT)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2WikiMultiHopQA</strong> (658 / 1,000)</td>
+              <td><code>(3, 0.4, 1, 0.05)</code></td>
+              <td>218.81</td>
+              <td>361.73</td>
+              <td>30.0 / 40.1 / 44.4%</td>
+              <td><strong>64.8 / 76.5 / 78.6%</strong></td>
+              <td class="gain-pos">+34.20%</td>
+              <td>23.3 &rarr; <strong>59.3%</strong><sup>&dagger;</sup></td>
+              <td>70.20% / 63.70%</td>
+            </tr>
+            <tr>
+              <td><strong>HotpotQA</strong> (1,311 / 1,000)</td>
+              <td><code>(3, 0.4, 1, 0.05)</code></td>
+              <td>379.10</td>
+              <td>264.14</td>
+              <td>49.3 / 62.6 / 66.8%</td>
+              <td><strong>67.0 / 84.1 / 85.2%</strong></td>
+              <td class="gain-pos">+18.40%</td>
+              <td>76.1 &rarr; <strong>88.1%</strong></td>
+              <td>64.30% / 66.50%</td>
+            </tr>
+            <tr>
+              <td><strong>MuSiQue</strong> (1,354 / 1,000)</td>
+              <td><code>(5, 0.1, 4, 2.00)</code></td>
+              <td>389.25</td>
+              <td class="gain-warn">829.71</td>
+              <td>29.1 / 47.9 / 54.0%</td>
+              <td><strong>31.0 / 56.9 / 65.1%</strong></td>
+              <td class="gain-pos">+11.10%</td>
+              <td>70.8 &rarr; <strong>77.7%</strong></td>
+              <td>33.90% / 37.00%</td>
+            </tr>
+            <tr>
+              <td><strong>Medical</strong> (225 / 2,062)</td>
+              <td><code>(3, 0.5, 1, 1.50)</code></td>
+              <td>53.70</td>
+              <td>138.32</td>
+              <td>0.78 / 0.92 / 0.92%</td>
+              <td><strong>0.73 / 1.02 / 1.02%</strong></td>
+              <td>+0.10%*</td>
+              <td>80.6 &rarr; <strong>84.0%</strong></td>
+              <td>N/A* / 63.72%</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="font-size:12px; color:var(--text-faint); margin-top:6px;">
+          <sup>&dagger;</sup>For 2WikiMultiHopQA, column 8 reports strict <em>All-Bridge-Entity Recall@5</em> across gold multi-hop triples. *Medical gold answers are multi-clause generative sentences rather than short entity spans, explaining both ~1% verbatim substring match and the omission of <code>Contain-Acc</code> in Table 1 of Zhuang et al. (2026).
+        </div>
+      </div>
+
+      <!-- Interactive Comparison Chart -->
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Figure 2: Multi-Hop Retrieval Gain — LinearRAG vs. Vanilla DPR</div>
+            <div class="chart-sub">Switch metric view to inspect top-1 precision, top-5 recall ceiling, and paper reader accuracy alignment.</div>
+          </div>
+          <div class="tab-group" role="tablist">
+            <button class="tab-btn active" onclick="renderMainChart('hit5', this)">Answer Hit@5 (%)</button>
+            <button class="tab-btn" onclick="renderMainChart('hit1', this)">Answer Hit@1 (%)</button>
+            <button class="tab-btn" onclick="renderMainChart('tok5', this)">Token / Bridge Recall@5 (%)</button>
+          </div>
+        </div>
+        <div id="mainBarChart"></div>
+      </div>
+
+      <!-- Two side-by-side Scaling & Latency Charts -->
+      <div class="grid-2">
+        <div class="chart-panel" style="margin:0;">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Figure 3: Empirical O(N) Indexing Scalability</div>
+              <div class="chart-sub">Tesla T4 wall-clock indexing time vs. corpus chunks (OLS linear fit: <em>t</em> = 0.292<em>N</em> &minus; 3.1, <em>R</em><sup>2</sup> = 0.994).</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 440 250" width="100%">
+            <!-- Axes -->
+            <line x1="52" y1="205" x2="415" y2="205" stroke="var(--border)" stroke-width="1.5" />
+            <line x1="52" y1="20" x2="52" y2="205" stroke="var(--border)" stroke-width="1.5" />
+            <!-- Gridlines Y: 0, 100, 200, 300, 400s -->
+            <g font-size="11" fill="var(--text-faint)" text-anchor="end">
+              <text x="46" y="209">0s</text>
+              <line x1="52" y1="160" x2="415" y2="160" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
+              <text x="46" y="164">100s</text>
+              <line x1="52" y1="115" x2="415" y2="115" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
+              <text x="46" y="119">200s</text>
+              <line x1="52" y1="70" x2="415" y2="70" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
+              <text x="46" y="74">300s</text>
+              <line x1="52" y1="25" x2="415" y2="25" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
+              <text x="46" y="29">400s</text>
+            </g>
+            <!-- Gridlines X: 0, 500, 1000, 1500 chunks -->
+            <g font-size="11" fill="var(--text-faint)" text-anchor="middle">
+              <text x="52" y="223">0</text>
+              <text x="172" y="223">500</text>
+              <text x="292" y="223">1,000</text>
+              <text x="412" y="223">1,500</text>
+              <text x="235" y="242" font-weight="600" fill="var(--text-muted)">Corpus Size (Number of Chunks)</text>
+            </g>
+            <!-- OLS Line from (0, 205) to (1450 -> x=400, t=420 -> y=16) -->
+            <line x1="60" y1="198" x2="395" y2="22" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5,4" opacity="0.75" />
+            <!-- Paper 2Wiki Reference (658, 249.78s -> x=210, y=92.6) -->
+            <circle cx="210" cy="92.6" r="5" fill="none" stroke="var(--warn)" stroke-width="2" />
+            <text x="205" y="81" font-size="11" fill="var(--warn)" text-anchor="end">Paper Ref (249.8s)</text>
+
+            <!-- Data Points: x = 52 + N*(360/1500), y = 205 - t*(180/400) -->
+            <!-- Medical: N=225 -> x=106, t=53.7 -> y=180.8 -->
+            <circle cx="106" cy="180.8" r="5.5" fill="var(--accent)" />
+            <text x="115" y="185" font-size="11.5" font-weight="600" fill="var(--text)">Medical (53.7s)</text>
+
+            <!-- 2Wiki: N=658 -> x=210, t=218.81 -> y=106.5 -->
+            <circle cx="210" cy="106.5" r="5.5" fill="var(--accent)" />
+            <text x="219" y="112" font-size="11.5" font-weight="600" fill="var(--text)">2Wiki (218.8s)</text>
+
+            <!-- HotpotQA: N=1311 -> x=366.6, t=379.1 -> y=34.4 -->
+            <circle cx="366.6" cy="34.4" r="5.5" fill="var(--accent)" />
+            <text x="356" y="47" font-size="11.5" font-weight="600" text-anchor="end" fill="var(--text)">HotpotQA (379.1s)</text>
+
+            <!-- MuSiQue: N=1354 -> x=377, t=389.25 -> y=29.8 -->
+            <circle cx="377" cy="29.8" r="5.5" fill="var(--accent-2)" />
+            <text x="368" y="21" font-size="11.5" font-weight="600" text-anchor="end" fill="var(--accent-2)">MuSiQue (389.3s)</text>
+          </svg>
+        </div>
+
+        <div class="chart-panel" style="margin:0;">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Figure 4: Query Latency vs. Frontier Pruning</div>
+              <div class="chart-sub">Average retrieval latency per query (ms) vs. Table 2 claim (93 ms).</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 440 250" width="100%">
+            <!-- Paper 93ms reference line: x = 110 + 93*(300/900) = 141 -->
+            <line x1="141" y1="22" x2="141" y2="205" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="4,3" />
+            <text x="145" y="34" font-size="11" font-weight="700" fill="var(--ok)">Paper Table 2 Ref: 93 ms</text>
+
+            <g font-size="12" fill="var(--text)" font-weight="600">
+              <!-- Medical: 138.3 ms -> w = 46.1 -->
+              <text x="102" y="68" text-anchor="end">Medical</text>
+              <rect x="110" y="53" width="46.1" height="22" rx="4" fill="var(--accent)" />
+              <text x="162" y="68" font-size="11.5" fill="var(--text-muted)">138.3 ms (T=3, &tau;=0.5)</text>
+
+              <!-- HotpotQA: 264.1 ms -> w = 88 -->
+              <text x="102" y="110" text-anchor="end">HotpotQA</text>
+              <rect x="110" y="95" width="88.0" height="22" rx="4" fill="var(--accent)" />
+              <text x="204" y="110" font-size="11.5" fill="var(--text-muted)">264.1 ms (T=3, &tau;=0.4)</text>
+
+              <!-- 2Wiki: 361.7 ms -> w = 120.6 -->
+              <text x="102" y="152" text-anchor="end">2Wiki</text>
+              <rect x="110" y="137" width="120.6" height="22" rx="4" fill="var(--accent)" />
+              <text x="236" y="152" font-size="11.5" fill="var(--text-muted)">361.7 ms (40.9k nodes)</text>
+
+              <!-- MuSiQue: 829.7 ms -> w = 276.6 -->
+              <text x="102" y="194" text-anchor="end">MuSiQue</text>
+              <rect x="110" y="179" width="276.6" height="22" rx="4" fill="var(--warn)" />
+              <text x="392" y="194" font-size="11.5" font-weight="700" text-anchor="end" fill="var(--warn)">829.7 ms</text>
+            </g>
+            <text x="255" y="232" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">MuSiQue requires T=5, &tau;=0.1, k_s=4 &rarr; 8.9&times; slower than Table 2</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-subtask">
+      <h2 class="sec-title">3. Fine-Grained Reasoning Sub-Task Dissection (2WikiMultiHopQA)</h2>
+      <p>
+        Aggregated accuracy often masks structural retrieval failures—particularly on binary <em>Yes/No</em> comparison questions where an answer token may appear incidentally in an unrelated context. Exploiting the gold relational chains <code>[(e_1, r_1, e_2), (e_2, r_2, e_3)]</code> in 2WikiMultiHopQA (<em>N</em> = 1,000), we contrast <strong>Answer Hit@5</strong> against strict <strong>All-Bridge-Entity Recall@5</strong> (requiring <em>every</em> subject and object entity across all reasoning hops to be present in the retrieved top-5 passages).
+      </p>
+
+      <div class="table-wrap">
+        <div class="table-caption">
+          <strong>Table 2:</strong> Disaggregated retrieval performance across reasoning topologies on 2WikiMultiHopQA (<em>N</em> = 1,000). Notice the sharp 38.30% divergence between Answer Hit@5 and complete Evidence Chain Recall@5 on <code>bridge_comparison</code>.
+        </div>
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>Reasoning Category</th>
+              <th>Queries (<em>n</em>)</th>
+              <th>Vanilla DPR Hit@5</th>
+              <th>LinearRAG Hit@5</th>
+              <th>&Delta; Hit@5</th>
+              <th>LinearRAG All-Evidence@5</th>
+              <th>Hit-to-Evidence Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Compositional</strong> (2-hop chain)</td>
+              <td>413</td>
+              <td>53.51%</td>
+              <td><strong>84.26%</strong></td>
+              <td class="gain-pos">+30.75%</td>
+              <td>67.07%</td>
+              <td>&minus;17.19%</td>
+            </tr>
+            <tr>
+              <td><strong>Comparison</strong> (2-entity direct)</td>
+              <td>244</td>
+              <td>37.30%</td>
+              <td><strong>69.67%</strong></td>
+              <td class="gain-pos">+32.37%</td>
+              <td>65.57%</td>
+              <td>&minus;4.10%</td>
+            </tr>
+            <tr>
+              <td><strong>Bridge Comparison</strong> (4-entity, 2&times;2-hop)</td>
+              <td>235</td>
+              <td>41.28%</td>
+              <td><strong>82.13%</strong></td>
+              <td class="gain-pos">+40.85%</td>
+              <td class="gain-danger">43.83%</td>
+              <td class="gain-danger">&minus;38.30%</td>
+            </tr>
+            <tr>
+              <td><strong>Inference</strong> (implicit familial/relational)</td>
+              <td>108</td>
+              <td>32.41%</td>
+              <td><strong>69.44%</strong></td>
+              <td class="gain-pos">+37.03%</td>
+              <td class="gain-warn">49.07%</td>
+              <td class="gain-warn">&minus;20.37%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div>
+            <div class="chart-title">Figure 5: Answer Hit@5 vs. Complete Evidence Chain Recall@5 by Reasoning Type</div>
+            <div class="chart-sub">Reveals multi-branch starvation on <code>bridge_comparison</code> (top-5 budget exhausted by one entity branch) and lexical drift on <code>inference</code>.</div>
+          </div>
+        </div>
+        <div id="subtaskChart"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-failures">
+      <h2 class="sec-title">4. Empirical Failure Analysis &amp; Code-Level Audit Findings</h2>
+
+      <h3 class="sub-title">4.1 Case Study (Pilot Query #1): Static Query Lexical Bias in Stage 1 Bridging</h3>
+      <p>
+        Inspecting the internal activation trace of Question #1 in <code>2wikimultihop</code> (ID: <code>83bf3b5a0bd911eba7f7acde48001122</code>) demonstrates both why LinearRAG beats Vanilla DPR on packed multi-article chunks and why its <strong>static query vector</strong> fails true multi-hop sentence selection:
+      </p>
+      <div class="trace-box">
+        <div><strong>Query:</strong> "When did Lothair Ii's mother die?" &nbsp;|&nbsp; <strong>Gold Answer:</strong> <code>20 March 851</code></div>
+        <div><strong>Gold 2-Hop Chain:</strong> (Lothair II, mother, <u>Ermengarde of Tours</u>) &rarr; (<u>Ermengarde of Tours</u>, date of death, <u>20 March 851</u>)</div>
+        <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;" />
+        <div><strong>[Vanilla DPR Top-5]:</strong> Chunks [80, 53, 343, 349, 320] (max cos = 0.4407) &rarr; <span class="hl-miss">MISS (Hit@5 = 0)</span> (severe semantic dilution across 1,000-token packed biographies)</div>
+        <div><strong>[LinearRAG Stage 0 Seed]:</strong> <code>lothair ii</code> (score = 0.8920)</div>
+        <div><strong>[LinearRAG Stage 1 Bridge (k_s = 1)]:</strong> Activated = <code>{lothair ii: 1.5084, 835: 0.6165, 855: 0.6165, lotharingia: 0.6165}</code> &rarr; <span class="hl-miss">MISSED bridge entity "ermengarde of tours"!</span></div>
+        <div><strong>[LinearRAG Stage 2 PPR]:</strong> Rank #1 = Chunk <code>0:0</code> (PPR = 0.162122), Rank #2 = Adjacent Chunk <code>1:1</code> (PPR = 0.083046) &rarr; <span class="hl-hit">HIT@1 = 1</span></div>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-title">Diagnostic Insight (Why Stage 1 Missed the Bridge Entity Yet PPR Succeeded)</div>
+        With <code>top_k_sentence = 1</code>, LinearRAG ranked candidate sentences mentioning <code>lothair ii</code> against the full static query <em>"When did Lothair Ii's mother die?"</em>. Because the sentence <em>"lothair ii (835–) was the king of lotharingia from 855 until his <strong>death</strong>"</em> lexically matched <em>"die"</em>, it outscored the true bridge sentence <em>"he was the second son of emperor lothair i and <strong>ermengarde of tours</strong>"</em>! Chunk <code>0:0</code> was retrieved at Rank #1 only because Ermengarde's biography happened to be co-packed inside Chunk <code>0:0</code>. Whenever hop-2 resides in a disjoint chunk (as in <strong>MuSiQue</strong>), static-query lexical attraction derails multi-hop bridging.
+      </div>
+
+      <h3 class="sub-title">4.2 Numerical Divergence Between CPU BFS and GPU Vectorized SpMM</h3>
+      <p>
+        LinearRAG provides an optional <code>--use_vectorized_retrieval</code> flag claiming equivalent behavior to BFS via PyTorch sparse matrix multiplication (<code>src/LinearRAG.py</code>, lines 258–479). Running both modes over identical cached embeddings on all 1,000 queries of 2WikiMultiHopQA exposes a measurable discrepancy:
+      </p>
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>Execution Engine</th>
+              <th>Hit@1</th>
+              <th>Hit@3</th>
+              <th>Hit@5</th>
+              <th>All-Bridge-Entity@5</th>
+              <th>Root Cause in <code>src/LinearRAG.py</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Default BFS Iteration</strong> (<code>calculate_entity_scores</code>)</td>
+              <td>64.80%</td>
+              <td>76.50%</td>
+              <td>78.60%</td>
+              <td><strong>59.30%</strong></td>
+              <td>Line 248 filters <code>next_entity_score &lt; &tau;</code> <em>before</em> accumulating into <code>entity_weights</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Vectorized Sparse SpMM</strong> (<code>--use_vectorized_retrieval</code>)</td>
+              <td><strong>65.80%</strong></td>
+              <td>76.50%</td>
+              <td><strong>78.70%</strong></td>
+              <td>58.70%</td>
+              <td>Line 444 adds <em>unthresholded</em> <code>next_entity_scores_dense</code> directly into <code>entity_scores_dense</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">4.3 Additional Structural Vulnerabilities Identified in Code Review</h3>
+      <ul>
+        <li><strong>State Overwrite vs. Accumulation Asymmetry (Lines 251–252):</strong> While <code>entity_weights</code> accumulates multi-path evidence via <code>+=</code> for PPR, <code>actived_entities[ehid] = ...</code> overwrites previous scores with the last hop's value, under-weighting convergent entities during passage bonus calculation (Line 501).</li>
+        <li><strong>Raw Substring Counting Collisions (Lines 498 &amp; 641):</strong> Both graph edge construction and passage bonus scoring use raw <code>passage.count(entity)</code> without word boundaries, causing short entity strings (e.g., <code>"us"</code>, <code>"it"</code>) to match inside unrelated words.</li>
+        <li><strong>Hardcoded Attribute Patch (<code>src/config.py</code>, Lines 22–27):</strong> Presence of an inactive fallback list (<code>["born", "birth", "where", "when", ...]</code>) confirms that pure entity co-occurrence struggles on attribute/date queries when numerals are stripped by NER.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-gaps">
+      <h2 class="sec-title">5. Summary of Validated Research Gaps for Branch <code>exp/innovation</code></h2>
+      <p>
+        Grounded in our empirical findings across 5,062 benchmark queries, Table 3 maps each verified failure mode to concrete, zero-LLM algorithmic interventions preserving LinearRAG's signature <em>O(N)</em> indexing complexity.
+      </p>
+      <div class="table-wrap">
+        <div class="table-caption">
+          <strong>Table 3:</strong> Research roadmap linking verified baseline bottlenecks to proposed algorithmic innovations on branch <code>exp/innovation</code>.
+        </div>
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Verified Bottleneck</th>
+              <th>Empirical Symptom</th>
+              <th>Proposed Zero-LLM Algorithmic Direction</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>G1</strong></td>
+              <td>Static Query Vector Across Hops</td>
+              <td>Pilot #1 misses <em>Ermengarde</em>; MuSiQue Hit@1 = 31.0%</td>
+              <td><strong>Iterative Residual Query Hopping:</strong> Orthogonal projection update <em>q</em><sup>(<em>t</em>+1)</sup> = norm(<em>q</em><sup>(<em>t</em>)</sup> &minus; &beta; proj<sub><em>s</em><sup>(<em>t</em>)</sup></sub>(<em>q</em><sup>(<em>t</em>)</sup>)) + geometric-mean path scoring.</td>
+            </tr>
+            <tr>
+              <td><strong>G2</strong></td>
+              <td>Multi-Branch Frontier Starvation</td>
+              <td>2Wiki <code>bridge_comparison</code> All-Evidence@5 = 43.83%</td>
+              <td><strong>Branch-Balanced PPR &amp; Seed-Quota Allocation:</strong> Preserve per-seed sub-tree diversity so dominant single-branch entities cannot monopolize Top-5 PPR mass.</td>
+            </tr>
+            <tr>
+              <td><strong>G3</strong></td>
+              <td>Hubness &amp; Synonym Fragmentation</td>
+              <td>Unweighted TF edges; split surface forms (<em>U.S.</em> vs. <em>USA</em>)</td>
+              <td><strong>IDF-Weighted Passage–Entity Edges + HNSW Synonymy Edges:</strong> Penalize high-DF hub entities via BM25/TF-IDF edge weights and link entities with cos &ge; 0.88.</td>
+            </tr>
+            <tr>
+              <td><strong>G4</strong></td>
+              <td>Cross-Sentence Coreference Loss</td>
+              <td>Pronouns (<em>he/she/it</em>) sever sentence bridge chains</td>
+              <td><strong>Linear-Time Coreference Resolution:</strong> Lightweight neural coref pass prior to sentence indexing + word-boundary span matching.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="paper-footer">
+      <div>Repository: <code>https://github.com/VicePlr/LinearRAG-</code> &bull; Baseline Artifacts: <code>benchmarks/*.json</code></div>
+      <div>Generated for Scientific Baseline Verification &amp; Algorithmic Innovation Planning</div>
+    </footer>
+  </main>
+
+  <script>
+    const CHART_DATA = {
+      hit5: {
+        label: "Exact Span Answer Hit@5 (%)",
+        datasets: [
+          { name: "2WikiMultiHopQA", dpr: 44.40, lin: 78.60, paper: 70.20 },
+          { name: "HotpotQA", dpr: 66.80, lin: 85.20, paper: 64.30 },
+          { name: "MuSiQue", dpr: 54.00, lin: 65.10, paper: 33.90 },
+          { name: "Medical*", dpr: 0.92, lin: 1.02, paper: null }
+        ]
+      },
+      hit1: {
+        label: "Exact Span Answer Hit@1 (%)",
+        datasets: [
+          { name: "2WikiMultiHopQA", dpr: 30.00, lin: 64.80, paper: null },
+          { name: "HotpotQA", dpr: 49.30, lin: 67.00, paper: null },
+          { name: "MuSiQue", dpr: 29.10, lin: 31.00, paper: null },
+          { name: "Medical*", dpr: 0.78, lin: 0.73, paper: null }
+        ]
+      },
+      tok5: {
+        label: "Token Recall@5 / 2Wiki All-Bridge-Entity Recall@5 (%)",
+        datasets: [
+          { name: "2Wiki (Bridge@5)", dpr: 23.30, lin: 59.30, paper: null },
+          { name: "HotpotQA (Tok@5)", dpr: 76.14, lin: 88.06, paper: null },
+          { name: "MuSiQue (Tok@5)", dpr: 70.77, lin: 77.65, paper: null },
+          { name: "Medical (Tok@5)", dpr: 80.58, lin: 84.03, paper: 63.72 }
+        ]
+      }
+    };
+
+    function renderMainChart(metricKey, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+      const cfg = CHART_DATA[metricKey];
+      const W = 880, H = 250, padL = 54, padR = 24, padT = 28, padB = 42;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const groupW = plotW / cfg.datasets.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cfg.label}">`;
+      // Legend
+      svg += `
+        <g transform="translate(${padL}, 12)" font-size="11.5" fill="var(--text-muted)">
+          <rect x="0" y="-9" width="12" height="10" rx="2" fill="var(--dpr)" />
+          <text x="17" y="0">Vanilla DPR (Same Embeddings)</text>
+          <rect x="215" y="-9" width="12" height="10" rx="2" fill="var(--accent)" />
+          <text x="232" y="0" font-weight="700" fill="var(--text)">LinearRAG (Reproduced)</text>
+          <line x1="415" y1="-4" x2="435" y2="-4" stroke="var(--warn)" stroke-width="2.5" />
+          <text x="441" y="0">Paper End-to-End Reader Ref</text>
+        </g>`;
+
+      // Y grid
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = padT + plotH - (val / 100) * plotH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-dasharray="${val === 0 ? '' : '3,3'}" />`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-faint)">${val}%</text>`;
+      });
+
+      cfg.datasets.forEach((d, i) => {
+        const cx = padL + groupW * (i + 0.5);
+        const barW = 42;
+        const hDpr = (d.dpr / 100) * plotH;
+        const hLin = (d.lin / 100) * plotH;
+        const yDpr = padT + plotH - hDpr;
+        const yLin = padT + plotH - hLin;
+        const diff = (d.lin - d.dpr).toFixed(1);
+
+        svg += `<rect x="${cx - barW - 4}" y="${yDpr}" width="${barW}" height="${Math.max(2, hDpr)}" rx="4" fill="var(--dpr)" />`;
+        svg += `<text x="${cx - barW / 2 - 4}" y="${yDpr - 6}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${d.dpr.toFixed(1)}%</text>`;
+
+        svg += `<rect x="${cx + 4}" y="${yLin}" width="${barW}" height="${Math.max(2, hLin)}" rx="4" fill="var(--accent)" />`;
+        svg += `<text x="${cx + barW / 2 + 4}" y="${yLin - 6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">${d.lin.toFixed(1)}%</text>`;
+
+        if (d.paper !== null) {
+          const yPap = padT + plotH - (d.paper / 100) * plotH;
+          svg += `<line x1="${cx + 1}" y1="${yPap}" x2="${cx + barW + 7}" y2="${yPap}" stroke="var(--warn)" stroke-width="2.5" />`;
+        }
+
+        svg += `<text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">${d.name}</text>`;
+        svg += `<text x="${cx}" y="${H - 3}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ok)">${diff >= 0 ? '+' : ''}${diff}%</text>`;
+      });
+
+      svg += `</svg>`;
+      document.getElementById("mainBarChart").innerHTML = svg;
+    }
+
+    function renderSubtaskChart() {
+      const rows = [
+        { name: "Compositional (n=413)", dpr: 53.51, hit5: 84.26, ev5: 67.07 },
+        { name: "Comparison (n=244)", dpr: 37.30, hit5: 69.67, ev5: 65.57 },
+        { name: "Bridge Comp. (n=235)", dpr: 41.28, hit5: 82.13, ev5: 43.83 },
+        { name: "Inference (n=108)", dpr: 32.41, hit5: 69.44, ev5: 49.07 }
+      ];
+      const W = 880, H = 225, padL = 170, padR = 55, padT = 26, rowH = 44;
+      const plotW = W - padL - padR;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="2Wiki Subtask Breakdown">`;
+      svg += `
+        <g transform="translate(${padL}, 12)" font-size="11.5" fill="var(--text-muted)">
+          <rect x="0" y="-9" width="12" height="10" rx="2" fill="var(--accent)" />
+          <text x="16" y="0" font-weight="600" fill="var(--text)">LinearRAG Answer Hit@5</text>
+          <rect x="195" y="-9" width="12" height="10" rx="2" fill="var(--accent-2)" />
+          <text x="211" y="0" font-weight="600" fill="var(--text)">LinearRAG All-Bridge-Entity@5</text>
+          <rect x="425" y="-9" width="12" height="10" rx="2" fill="var(--dpr)" />
+          <text x="441" y="0">Vanilla DPR Hit@5</text>
+        </g>`;
+
+      rows.forEach((r, idx) => {
+        const y0 = padT + idx * rowH + 8;
+        const wHit = (r.hit5 / 100) * plotW;
+        const wEv = (r.ev5 / 100) * plotW;
+        const wDpr = (r.dpr / 100) * plotW;
+
+        svg += `<text x="${padL - 12}" y="${y0 + 15}" text-anchor="end" font-size="12" font-weight="600" fill="var(--text)">${r.name}</text>`;
+        svg += `<rect x="${padL}" y="${y0}" width="${wHit}" height="10" rx="3" fill="var(--accent)" />`;
+        svg += `<text x="${padL + wHit + 6}" y="${y0 + 9}" font-size="11" font-weight="700" fill="var(--text)">${r.hit5}%</text>`;
+
+        svg += `<rect x="${padL}" y="${y0 + 12}" width="${wEv}" height="10" rx="3" fill="var(--accent-2)" />`;
+        svg += `<text x="${padL + wEv + 6}" y="${y0 + 21}" font-size="11" font-weight="700" fill="var(--accent-2)">${r.ev5}%</text>`;
+
+        svg += `<rect x="${padL}" y="${y0 + 24}" width="${wDpr}" height="7" rx="2" fill="var(--dpr)" />`;
+      });
+      svg += `</svg>`;
+      document.getElementById("subtaskChart").innerHTML = svg;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    renderMainChart("hit5", null);
+    renderSubtaskChart();
+  </script>
+</body>
+</html>

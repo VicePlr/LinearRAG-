@@ -1,0 +1,12 @@
+{
+  "id": "hongtrnghiu/linearrag-test-indexer",
+  "title": "LinearRAG Test Indexer",
+  "code_file": "run_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": ["gpu"]
+}

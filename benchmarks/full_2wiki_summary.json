@@ -1,0 +1,82 @@
+{
+  "dataset": "2wikimultihop",
+  "num_chunks": 658,
+  "num_questions": 1000,
+  "reused_t4_gpu_index": true,
+  "t4_gpu_indexing_sec": 218.81,
+  "graph_stats": {
+    "num_passages": 658,
+    "num_sentences": 21206,
+    "num_entities": 40320,
+    "graph_vertices": 40978,
+    "graph_edges": 69126
+  },
+  "timing": {
+    "cache_load_and_graph_build_sec": 5.99,
+    "bfs_total_retrieval_sec": 361.73,
+    "bfs_avg_ms_per_query": 361.73,
+    "vectorized_total_retrieval_sec": 469.02,
+    "vectorized_avg_ms_per_query": 469.02,
+    "vanilla_dpr_total_sec": 37.28
+  },
+  "bfs_mode_metrics": {
+    "linearrag_answer_hit": {
+      "hit@1": 64.8,
+      "hit@3": 76.5,
+      "hit@5": 78.6
+    },
+    "vanilla_dpr_answer_hit": {
+      "hit@1": 30.0,
+      "hit@3": 40.1,
+      "hit@5": 44.4
+    },
+    "all_bridge_entity_recall@5": {
+      "linearrag": 59.3,
+      "vanilla_dpr": 23.3
+    },
+    "by_question_type": {
+      "compositional": {
+        "count": 413,
+        "linearrag_hit@5": 84.26,
+        "vanilla_dpr_hit@5": 53.51,
+        "linearrag_all_evidence@5": 67.07
+      },
+      "comparison": {
+        "count": 244,
+        "linearrag_hit@5": 69.67,
+        "vanilla_dpr_hit@5": 37.3,
+        "linearrag_all_evidence@5": 65.57
+      },
+      "bridge_comparison": {
+        "count": 235,
+        "linearrag_hit@5": 82.13,
+        "vanilla_dpr_hit@5": 41.28,
+        "linearrag_all_evidence@5": 43.83
+      },
+      "inference": {
+        "count": 108,
+        "linearrag_hit@5": 69.44,
+        "vanilla_dpr_hit@5": 32.41,
+        "linearrag_all_evidence@5": 49.07
+      }
+    }
+  },
+  "vectorized_mode_metrics": {
+    "linearrag_answer_hit": {
+      "hit@1": 65.8,
+      "hit@3": 76.5,
+      "hit@5": 78.7
+    },
+    "all_bridge_entity_recall@5": {
+      "linearrag": 58.7,
+      "vanilla_dpr": 23.3
+    }
+  },
+  "paper_reported_reference": {
+    "linearrag_contain_acc": 70.2,
+    "linearrag_gpt_acc": 63.7,
+    "vanilla_dpr_top5_contain_acc": 48.6,
+    "vanilla_dpr_top3_contain_acc": 44.9,
+    "vanilla_dpr_top1_contain_acc": 36.6
+  }
+}

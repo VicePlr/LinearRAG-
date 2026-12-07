@@ -1,0 +1,17 @@
+{
+  "id": "hongtrnghiu/linearrag-pilot-2wiki-1q",
+  "title": "LinearRAG Pilot 2Wiki 1Q",
+  "code_file": "run_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": ["gpu"],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}

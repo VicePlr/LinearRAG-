@@ -1,0 +1,16 @@
+{
+  "id": "hongtrnghiu/linearrag-2wiki-eval",
+  "title": "LinearRAG 2Wiki Eval",
+  "code_file": "run_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": ["hongtrnghiu/linearrag-pilot-2wiki-1q"],
+  "competition_sources": [],
+  "model_sources": []
+}

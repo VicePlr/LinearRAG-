@@ -1,0 +1,62 @@
+{
+  "hotpotqa": {
+    "dataset": "hotpotqa",
+    "gpu": "Tesla T4",
+    "indexing_sec": 379.1,
+    "retrieval_avg_ms": 264.14,
+    "linearrag_answer_hit": {
+      "hit@1": 67.0,
+      "hit@3": 84.1,
+      "hit@5": 85.2
+    },
+    "vanilla_dpr_answer_hit": {
+      "hit@1": 49.3,
+      "hit@3": 62.6,
+      "hit@5": 66.8
+    },
+    "answer_token_recall@5": {
+      "linearrag": 88.06,
+      "vanilla_dpr": 76.14
+    }
+  },
+  "musique": {
+    "dataset": "musique",
+    "gpu": "Tesla T4",
+    "indexing_sec": 389.25,
+    "retrieval_avg_ms": 829.71,
+    "linearrag_answer_hit": {
+      "hit@1": 31.0,
+      "hit@3": 56.9,
+      "hit@5": 65.1
+    },
+    "vanilla_dpr_answer_hit": {
+      "hit@1": 29.1,
+      "hit@3": 47.9,
+      "hit@5": 54.0
+    },
+    "answer_token_recall@5": {
+      "linearrag": 77.65,
+      "vanilla_dpr": 70.77
+    }
+  },
+  "medical": {
+    "dataset": "medical",
+    "gpu": "Tesla T4",
+    "indexing_sec": 53.7,
+    "retrieval_avg_ms": 138.32,
+    "linearrag_answer_hit": {
+      "hit@1": 0.73,
+      "hit@3": 1.02,
+      "hit@5": 1.02
+    },
+    "vanilla_dpr_answer_hit": {
+      "hit@1": 0.78,
+      "hit@3": 0.92,
+      "hit@5": 0.92
+    },
+    "answer_token_recall@5": {
+      "linearrag": 84.03,
+      "vanilla_dpr": 80.58
+    }
+  }
+}

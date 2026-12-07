@@ -1,0 +1,63 @@
+{
+  "dataset": "medical",
+  "hardware": "Kaggle Cloud Xeon (4 vCPU)",
+  "spacy_model_used": "en_core_sci_scibert",
+  "num_chunks": 225,
+  "num_questions": 2062,
+  "graph_stats": {
+    "num_passages": 225,
+    "num_sentences": 8985,
+    "num_entities": 9033,
+    "graph_vertices": 9258,
+    "graph_edges": 37654
+  },
+  "timing": {
+    "indexing_sec": 1187.14,
+    "retrieval_total_sec": 643.3,
+    "retrieval_avg_ms_per_query": 311.98,
+    "vanilla_dpr_total_sec": 81.04
+  },
+  "linearrag_answer_hit": {
+    "hit@1": 0.78,
+    "hit@3": 1.07,
+    "hit@5": 1.07
+  },
+  "vanilla_dpr_answer_hit": {
+    "hit@1": 0.78,
+    "hit@3": 0.92,
+    "hit@5": 0.92
+  },
+  "medical_evidence_recall@5": {
+    "linearrag": 0.87,
+    "vanilla_dpr": 0.73
+  },
+  "by_question_type": {
+    "Fact Retrieval": {
+      "count": 1098,
+      "linearrag_hit@5": 2.0,
+      "vanilla_dpr_hit@5": 1.73,
+      "linearrag_evidence@5": 1.64
+    },
+    "Complex Reasoning": {
+      "count": 509,
+      "linearrag_hit@5": 0.0,
+      "vanilla_dpr_hit@5": 0.0,
+      "linearrag_evidence@5": 0.0
+    },
+    "Contextual Summarize": {
+      "count": 289,
+      "linearrag_hit@5": 0.0,
+      "vanilla_dpr_hit@5": 0.0,
+      "linearrag_evidence@5": 0.0
+    },
+    "Creative Generation": {
+      "count": 166,
+      "linearrag_hit@5": 0.0,
+      "vanilla_dpr_hit@5": 0.0,
+      "linearrag_evidence@5": 0.0
+    }
+  },
+  "paper_reported_reference": {
+    "linearrag_gpt_acc": 63.72
+  }
+}

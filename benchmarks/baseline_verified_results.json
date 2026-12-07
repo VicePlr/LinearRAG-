@@ -1,0 +1,60 @@
+{
+  "hardware": "Kaggle Cloud NVIDIA Tesla T4 (16GB VRAM) - 0% Local CPU/GPU",
+  "llm_tokens_used": 0,
+  "benchmarks": {
+    "2wikimultihop": {
+      "num_chunks": 658,
+      "num_questions": 1000,
+      "t4_indexing_sec": 218.81,
+      "retrieval_avg_ms": 361.73,
+      "graph_stats": {
+        "passages": 658,
+        "sentences": 21206,
+        "entities": 40320,
+        "vertices": 40978,
+        "edges": 69126
+      },
+      "linearrag_hit": {"hit@1": 64.80, "hit@3": 76.50, "hit@5": 78.60},
+      "vanilla_dpr_hit": {"hit@1": 30.00, "hit@3": 40.10, "hit@5": 44.40},
+      "all_bridge_entity_recall@5": {"linearrag": 59.30, "vanilla_dpr": 23.30},
+      "paper_reference": {"linearrag_contain": 70.20, "linearrag_gpt": 63.70, "dpr_top5_contain": 48.60}
+    },
+    "hotpotqa": {
+      "num_chunks": 1311,
+      "num_questions": 1000,
+      "t4_indexing_sec": 379.10,
+      "retrieval_avg_ms": 264.14,
+      "linearrag_hit": {"hit@1": 67.00, "hit@3": 84.10, "hit@5": 85.20},
+      "vanilla_dpr_hit": {"hit@1": 49.30, "hit@3": 62.60, "hit@5": 66.80},
+      "answer_token_recall@5": {"linearrag": 88.06, "vanilla_dpr": 76.14},
+      "paper_reference": {"linearrag_contain": 64.30, "linearrag_gpt": 66.50, "dpr_top5_contain": 55.70}
+    },
+    "musique": {
+      "num_chunks": 1354,
+      "num_questions": 1000,
+      "t4_indexing_sec": 389.25,
+      "retrieval_avg_ms": 829.71,
+      "linearrag_hit": {"hit@1": 31.00, "hit@3": 56.90, "hit@5": 65.10},
+      "vanilla_dpr_hit": {"hit@1": 29.10, "hit@3": 47.90, "hit@5": 54.00},
+      "answer_token_recall@5": {"linearrag": 77.65, "vanilla_dpr": 70.77},
+      "paper_reference": {"linearrag_contain": 33.90, "linearrag_gpt": 37.00, "dpr_top5_contain": 26.10}
+    },
+    "medical": {
+      "num_chunks": 225,
+      "num_questions": 2062,
+      "t4_indexing_sec": 53.70,
+      "retrieval_avg_ms": 138.32,
+      "graph_stats": {
+        "passages": 225,
+        "sentences": 8985,
+        "entities": 9033,
+        "vertices": 9258,
+        "edges": 37654
+      },
+      "linearrag_hit": {"hit@1": 0.73, "hit@3": 1.02, "hit@5": 1.02},
+      "vanilla_dpr_hit": {"hit@1": 0.78, "hit@3": 0.92, "hit@5": 0.92},
+      "answer_token_recall@5": {"linearrag": 84.03, "vanilla_dpr": 80.58},
+      "paper_reference": {"linearrag_contain": null, "linearrag_gpt": 63.72, "dpr_top5_gpt": 61.68}
+    }
+  }
+}

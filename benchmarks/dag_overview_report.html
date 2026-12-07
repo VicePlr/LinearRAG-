@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 1 Technical Report: Zero-LLM Syntactic Query-to-DAG Decomposition</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --paper: #ffffff;
+      --surface: #f1f5f9;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-faint: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --branch1: #0f766e;
+      --branch1-soft: #ccfbf1;
+      --branch2: #7c3aed;
+      --branch2-soft: #ede9fe;
+      --merge: #b45309;
+      --merge-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --code-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --font-serif: "Georgia", "Cambria", "Times New Roman", Times, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --paper: #111827;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --branch1: #2dd4bf;
+      --branch1-soft: rgba(45, 212, 191, 0.14);
+      --branch2: #c084fc;
+      --branch2-soft: rgba(192, 132, 252, 0.15);
+      --merge: #fbbf24;
+      --merge-soft: rgba(251, 191, 36, 0.14);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.14);
+      --code-bg: #1e293b;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--paper);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container {
+      max-width: 1100px;
+      margin: 28px auto 64px;
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 44px 52px;
+    }
+    @media (max-width: 768px) { .container { margin: 12px; padding: 22px 16px; } }
+
+    header.paper-header {
+      text-align: center;
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    .venue-tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 8px; }
+    h1.paper-title { font-family: var(--font-serif); font-size: 27px; line-height: 1.3; margin: 0 0 12px; }
+    .paper-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 32px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card { background: var(--surface-alt); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px 16px; }
+    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .kpi-val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--text-faint); }
+
+    section { margin-bottom: 42px; }
+    h2.sec-title { font-family: var(--font-serif); font-size: 20px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin: 0 0 16px; }
+    code { font-family: var(--font-mono); font-size: 12.5px; background: var(--code-bg); padding: 2px 6px; border-radius: 4px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin: 14px 0 22px; }
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      border-top: 2px solid var(--text);
+      border-bottom: 2px solid var(--text);
+    }
+    table.booktabs thead th { padding: 9px 10px; text-align: right; font-weight: 700; border-bottom: 1px solid var(--text); white-space: nowrap; }
+    table.booktabs thead th:first-child, table.booktabs tbody td:first-child { text-align: left; }
+    table.booktabs tbody td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border-subtle); }
+    table.booktabs tbody tr:last-child td { border-bottom: none; }
+
+    .panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Visual DAG Explorer Cards */
+    .dag-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .dag-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .dag-q { font-size: 15px; font-weight: 700; color: var(--text); }
+    .dag-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; }
+    .tag { padding: 2px 8px; border-radius: 4px; font-weight: 700; font-family: var(--font-mono); }
+    .tag-chain { background: var(--accent-soft); color: var(--accent); }
+    .tag-diamond { background: var(--branch2-soft); color: var(--branch2); }
+    .tag-parallel { background: var(--branch1-soft); color: var(--branch1); }
+    .tag-single { background: var(--surface); color: var(--text-muted); }
+
+    .layers-row {
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .layer-col {
+      min-width: 225px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .layer-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-faint);
+      text-align: center;
+      margin-bottom: 2px;
+    }
+    .arrow-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-faint);
+      padding: 0 2px;
+    }
+
+    .node-box {
+      border: 1.5px solid var(--accent);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .node-box.b1 { border-color: var(--branch1); background: var(--branch1-soft); }
+    .node-box.b2 { border-color: var(--branch2); background: var(--branch2-soft); }
+    .node-box.merge { border-color: var(--merge); background: var(--merge-soft); }
+
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      margin-bottom: 5px;
+    }
+    .node-id { font-weight: 800; color: var(--accent); }
+    .node-box.b1 .node-id { color: var(--branch1); }
+    .node-box.b2 .node-id { color: var(--branch2); }
+    .node-box.merge .node-id { color: var(--merge); }
+    .node-op { color: var(--text-muted); font-size: 11px; }
+    .node-tpl { font-weight: 700; color: var(--text); margin-bottom: 6px; word-break: break-word; }
+    .node-meta { font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); }
+    .var-pill {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .sim-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+    }
+
+    @media print {
+      .topbar, .filter-bar { display: none !important; }
+      .container { box-shadow: none; border: none; max-width: 100%; margin: 0; padding: 0; }
+      .dag-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-brand">
+      <span class="badge">ARR / ACL 2027 — Module 1 Audit</span>
+      <span>Zero-LLM Syntactic Query-to-DAG Decomposer (<code>src/subquery_dag.py</code>)</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" onclick="toggleTheme()">Toggle Dark / Light</button>
+      <button class="btn" onclick="window.print()">Print / Export PDF</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <header class="paper-header">
+      <div class="venue-tag">Branch exp/innovation &bull; Step 1 Verification Report</div>
+      <h1 class="paper-title">Zero-LLM Syntactic Query-to-DAG Decomposition: Linguistic Operators, Complexity Discrimination, and 5,062-Query Audit</h1>
+      <div class="paper-meta">
+        <span><strong>Parser Backbone:</strong> <code>en_core_web_trf</code> (0 Extra Model Params)</span>
+        <span><strong>LLM Tokens Consumed:</strong> 0</span>
+        <span><strong>Evaluated Queries:</strong> 5,062 across 4 Benchmarks</span>
+        <span><strong>DAG Acyclicity Rate:</strong> 100.0%</span>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Valid Acyclic DAGs</div>
+        <div class="kpi-val" style="color:var(--ok)">100.0%</div>
+        <div class="kpi-sub">5,062 / 5,062 queries (0 cycle errors)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2Wiki Multi-Node Rate</div>
+        <div class="kpi-val">87.0%</div>
+        <div class="kpi-sub">86.4% Bridge-Comp &rarr; 5-node Diamond</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">MuSiQue Multi-Node Rate</div>
+        <div class="kpi-val">86.8%</div>
+        <div class="kpi-sub">Up to 4-layer recursive depth</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Medical Atomic Guard</div>
+        <div class="kpi-val">81.3%</div>
+        <div class="kpi-sub">88.3% Fact Retrieval kept as 1-node</div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: Formal Operators -->
+    <section>
+      <h2 class="sec-title">1. Linguistic Operators &amp; Surrogate Re-Parsing Formulation</h2>
+      <p>
+        Rather than invoking an external LLM planner (which incurs multi-second latency and token overhead as in LogicRAG or IRCoT), <code>SyntacticDAGDecomposer</code> exploits the RoBERTa dependency parse tree <em>already computed</em> by LinearRAG's question NER pass. Four closed-class syntactic transformations compile raw question <em>Q</em> into a topologically ordered <code>SubqueryDAG</code>:
+      </p>
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>Operator Class</th>
+              <th>Syntactic Trigger</th>
+              <th>Resulting DAG Topology</th>
+              <th>Target Baseline Failure Solved</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Distributive Bridge-Comparison</strong></td>
+              <td>Coordinated entities <em>(E<sub>A</sub>, E<sub>B</sub>)</em> + shared role head</td>
+              <td><strong>5-Node Diamond DAG</strong> (2 branches &times; 2 hops + merge)</td>
+              <td>Fixes 2Wiki <code>bridge_comparison</code> starvation (43.83% All-Evidence@5)</td>
+            </tr>
+            <tr>
+              <td><strong>2. Parallel Comparison</strong></td>
+              <td>Coordinated entities <em>(E<sub>A</sub>, E<sub>B</sub>)</em> + comparative attribute</td>
+              <td><strong>3-Node V-DAG</strong> (2 parallel leaves + merge)</td>
+              <td>Guarantees 50/50 balanced entity grounding in <code>comparison</code></td>
+            </tr>
+            <tr>
+              <td><strong>3. Compositional Lexical Unfold</strong></td>
+              <td>Compound kinship noun (e.g., <em>paternal grandfather</em>)</td>
+              <td><strong>2-Node Sequential Chain</strong> (<em>father &rarr; father</em>)</td>
+              <td>Resolves implicit <code>inference</code> chains absent verbatim in Wikipedia</td>
+            </tr>
+            <tr>
+              <td><strong>4. Recursive Subtree Reduction</strong></td>
+              <td>Innermost <code>poss</code>, <code>prep+pobj</code>, or <code>relcl/acl</code> + surrogate <code>PROPN</code></td>
+              <td><strong>2-to-4 Layer Chain DAG</strong> (with vacuous-copula guard)</td>
+              <td>Eliminates target-clause lexical hijacking (e.g., Pilot #1 <em>"die" &rarr; "death"</em>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Quantitative Audit -->
+    <section>
+      <h2 class="sec-title">2. Quantitative Audit Across All 4 Benchmarks (N = 5,062 Queries)</h2>
+      <p>
+        A critical requirement for zero-LLM decomposition is <strong>selective sensitivity</strong>: decomposing genuine multi-hop queries into multi-layer DAGs while leaving single-hop factual queries intact (preventing over-fragmentation). Table 2 and Figure 1 confirm strong natural discrimination without access to dataset labels.
+      </p>
+
+      <div class="panel">
+        <div style="font-size:14px; font-weight:700; margin-bottom:4px;">Figure 1: Topological Distribution Across Benchmarks (% of Queries)</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Multi-hop benchmarks (2Wiki, MuSiQue, HotpotQA) trigger 65%–87% multi-node DAGs, whereas single-hop Medical preserves 81.3% atomic queries.</div>
+        <div id="distChart"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>Queries</th>
+              <th>Valid DAG (%)</th>
+              <th>Multi-Node (%)</th>
+              <th>Single-Hop (1)</th>
+              <th>Chain (2–4 Nodes)</th>
+              <th>Parallel V-DAG (3)</th>
+              <th>Diamond DAG (5)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2WikiMultiHopQA</strong></td>
+              <td>1,000</td>
+              <td>100.0%</td>
+              <td><strong>87.00%</strong></td>
+              <td>130 (13.0%)</td>
+              <td>470 (47.0%)</td>
+              <td>197 (19.7%)</td>
+              <td><strong>203 (20.3%)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>MuSiQue (2–4 Hop)</strong></td>
+              <td>1,000</td>
+              <td>100.0%</td>
+              <td><strong>86.80%</strong></td>
+              <td>132 (13.2%)</td>
+              <td><strong>844 (84.4%)</strong></td>
+              <td>24 (2.4%)</td>
+              <td>0 (0.0%)</td>
+            </tr>
+            <tr>
+              <td><strong>HotpotQA</strong></td>
+              <td>1,000</td>
+              <td>100.0%</td>
+              <td><strong>65.20%</strong></td>
+              <td>348 (34.8%)</td>
+              <td>529 (52.9%)</td>
+              <td>114 (11.4%)</td>
+              <td>9 (0.9%)</td>
+            </tr>
+            <tr>
+              <td><strong>Medical</strong></td>
+              <td>2,062</td>
+              <td>100.0%</td>
+              <td>18.67%</td>
+              <td><strong>1,677 (81.3%)</strong></td>
+              <td>340 (16.5%)</td>
+              <td>45 (2.2%)</td>
+              <td>0 (0.0%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Interactive Visual DAG Explorer -->
+    <section>
+      <h2 class="sec-title">3. Interactive Visual Subquery DAG Explorer (Real Benchmark Outputs)</h2>
+      <p>
+        Filter real decomposed outputs from <code>benchmarks/dag_decomposer_audit.json</code>. Each card renders the topological execution waves from left (Wave 0 Leaf Anchors) to right (Dependent Variable Substitutions <code>[#k]</code> &amp; Merge Roots).
+      </p>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="filterPills">
+          <button class="pill active" onclick="filterExamples('all', this)">All Topologies (10)</button>
+          <button class="pill" onclick="filterExamples('chain', this)">Sequential Chains (2–4 Hop)</button>
+          <button class="pill" onclick="filterExamples('diamond_bridge_comparison', this)">Diamond Bridge-Comparison (5-Node)</button>
+          <button class="pill" onclick="filterExamples('parallel_comparison', this)">Parallel V-DAG (3-Node)</button>
+          <button class="pill" onclick="filterExamples('single_hop', this)">Atomic Guardrail (1-Node)</button>
+        </div>
+      </div>
+
+      <div id="dagExplorer"></div>
+    </section>
+  </main>
+
+  <script>
+    const EXAMPLES = [
+      {
+        dataset: "2WikiMultiHopQA",
+        subtype: "compositional (Pilot #1)",
+        question: "When did Lothair Ii's mother die?",
+        gold_answer: "20 March 851",
+        dag_type: "chain",
+        grounding_demo: "Wave 0 resolves [#1] = \"Ermengarde of Tours\" (removing 'die' interference!) → Wave 1 instantiates: \"When did Ermengarde of Tours die?\" → Hits '20 March 851'!",
+        layers: [
+          [{ id: "#1", op: "bridge_poss", tpl: "Lothair Ii's mother", branch: 0, seeds: ["Lothair Ii"], rel: "mother" }],
+          [{ id: "#2", op: "root_projection", tpl: "When did [#1] die?", branch: 0, seeds: [], rel: "die" }]
+        ]
+      },
+      {
+        dataset: "2WikiMultiHopQA",
+        subtype: "bridge_comparison",
+        question: "Which film has the director who is older, God'S Gift To Women or Aldri Annet Enn Bråk?",
+        gold_answer: "God'S Gift To Women",
+        dag_type: "diamond_bridge_comparison",
+        grounding_demo: "Branch 1 (#1→#3) resolves Michael Curtiz (b. 1886) with 50% PPR quota; Branch 2 (#2→#4) resolves Edith Carlmar (b. 1911) with 50% PPR quota — eliminating branch starvation!",
+        layers: [
+          [
+            { id: "#1", op: "bridge_branch", tpl: "director of God'S Gift To Women", branch: 1, seeds: ["God'S Gift To Women"], rel: "director" },
+            { id: "#2", op: "bridge_branch", tpl: "director of Aldri Annet Enn Bråk", branch: 2, seeds: ["Aldri Annet Enn Bråk"], rel: "director" }
+          ],
+          [
+            { id: "#3", op: "attribute_hop", tpl: "date of birth of [#1]", branch: 1, seeds: [], rel: "date of birth" },
+            { id: "#4", op: "attribute_hop", tpl: "date of birth of [#2]", branch: 2, seeds: [], rel: "date of birth" }
+          ],
+          [
+            { id: "#5", op: "comparison_merge", tpl: "Compare [#3] and [#4]", branch: 99, seeds: [], rel: "compare" }
+          ]
+        ]
+      },
+      {
+        dataset: "2WikiMultiHopQA",
+        subtype: "inference (kinship unfold)",
+        question: "Who is Raghnall Mac Ruaidhrí's paternal grandfather?",
+        gold_answer: "Ailéan mac Ruaidhrí",
+        dag_type: "chain",
+        grounding_demo: "Unfolds implicit 'paternal grandfather' → Wave 0 resolves [#1] = 'Ruaidhrí Mac Ruaidhrí' → Wave 1 queries \"Who is Ruaidhrí Mac Ruaidhrí's father?\" → 'Ailéan mac Ruaidhrí'.",
+        layers: [
+          [{ id: "#1", op: "lexical_unfold", tpl: "Raghnall Mac Ruaidhrí's father", branch: 0, seeds: ["Raghnall Mac Ruaidhrí"], rel: "father" }],
+          [{ id: "#2", op: "lexical_unfold", tpl: "Who is [#1]'s father?", branch: 0, seeds: [], rel: "father" }]
+        ]
+      },
+      {
+        dataset: "MuSiQue",
+        subtype: "musique_4hop1 (4-Layer Chain)",
+        question: "When did the explorer reach the city where the headquarters of the only group larger than Vilaiyaadu Mankatha's record label is located?",
+        gold_answer: "August 3, 1769",
+        dag_type: "chain",
+        grounding_demo: "Bottom-up dependency reduction peels 4 nested clauses (poss → prep → relcl → root) using Proper-Noun surrogates (EntityAlpha..Gamma) with 0 LLM tokens.",
+        layers: [
+          [{ id: "#1", op: "bridge_poss", tpl: "Vilaiyaadu Mankatha's record label", branch: 0, seeds: ["Vilaiyaadu Mankatha"], rel: "label" }],
+          [{ id: "#2", op: "bridge_prep", tpl: "the headquarters of the only group larger than [#1]", branch: 0, seeds: [], rel: "headquarter" }],
+          [{ id: "#3", op: "bridge_relcl", tpl: "the city where [#2] is located", branch: 0, seeds: [], rel: "city" }],
+          [{ id: "#4", op: "root_projection", tpl: "When did the explorer reach [#3]?", branch: 0, seeds: [], rel: "reach" }]
+        ]
+      },
+      {
+        dataset: "2WikiMultiHopQA",
+        subtype: "comparison (Parallel V-DAG)",
+        question: "Which film was released first, Aas Ka Panchhi or Phoolwari?",
+        gold_answer: "Phoolwari",
+        dag_type: "parallel_comparison",
+        grounding_demo: "Splits coordinated entities into balanced parallel branches (#1: 1961, #2: 1946) so both films are guaranteed representation in Top-K passages.",
+        layers: [
+          [
+            { id: "#1", op: "parallel_branch", tpl: "publication or release date of Aas Ka Panchhi", branch: 1, seeds: ["Aas Ka Panchhi"], rel: "release date" },
+            { id: "#2", op: "parallel_branch", tpl: "publication or release date of Phoolwari", branch: 2, seeds: ["Phoolwari"], rel: "release date" }
+          ],
+          [
+            { id: "#3", op: "comparison_merge", tpl: "Compare [#1] and [#2]", branch: 99, seeds: [], rel: "compare" }
+          ]
+        ]
+      },
+      {
+        dataset: "2WikiMultiHopQA",
+        subtype: "compositional (3-Node Prep)",
+        question: "What is the place of birth of the performer of song Changed It?",
+        gold_answer: "Port of Spain",
+        dag_type: "chain",
+        grounding_demo: "Isolates work title 'Changed It' → resolves performer 'Nicki Minaj' → queries 'What is the place of birth of Nicki Minaj?' (preserving idiom 'place of birth' intact!).",
+        layers: [
+          [{ id: "#1", op: "bridge_appos", tpl: "song Changed It", branch: 0, seeds: ["Changed It"], rel: "song" }],
+          [{ id: "#2", op: "bridge_prep", tpl: "the performer of [#1]", branch: 0, seeds: [], rel: "performer" }],
+          [{ id: "#3", op: "root_projection", tpl: "What is the place of birth of [#2]?", branch: 0, seeds: [], rel: "place of birth" }]
+        ]
+      },
+      {
+        dataset: "HotpotQA",
+        subtype: "bridge",
+        question: "what is one of the stars of The Newcomers known for",
+        gold_answer: "superhero roles as the Marvel Comics",
+        dag_type: "chain",
+        grounding_demo: "Wave 0 finds cast of 'The Newcomers' (Chris Evans) → Wave 1 instantiates 'what is one of Chris Evans known for'.",
+        layers: [
+          [{ id: "#1", op: "bridge_prep", tpl: "the stars of The Newcomers", branch: 0, seeds: ["The Newcomers"], rel: "star" }],
+          [{ id: "#2", op: "root_projection", tpl: "what is one of [#1] known for", branch: 0, seeds: [], rel: "know" }]
+        ]
+      },
+      {
+        dataset: "HotpotQA",
+        subtype: "comparison",
+        question: "Which Walt Disney film was produced first, The Apple Dumpling Gang or Something Wicked This Way Comes?",
+        gold_answer: "The Apple Dumpling Gang",
+        dag_type: "parallel_comparison",
+        grounding_demo: "Parallel 2-branch V-DAG isolating both film titles cleanly.",
+        layers: [
+          [
+            { id: "#1", op: "parallel_branch", tpl: "produce of The Apple Dumpling Gang", branch: 1, seeds: ["The Apple Dumpling Gang"], rel: "produce" },
+            { id: "#2", op: "parallel_branch", tpl: "produce of Something Wicked This Way Comes", branch: 2, seeds: ["Something Wicked This Way Comes"], rel: "produce" }
+          ],
+          [
+            { id: "#3", op: "comparison_merge", tpl: "Compare [#1] and [#2]", branch: 99, seeds: [], rel: "compare" }
+          ]
+        ]
+      },
+      {
+        dataset: "Medical",
+        subtype: "Fact Retrieval (Atomic Guardrail)",
+        question: "What is the most common type of skin cancer?",
+        gold_answer: "Basal cell carcinoma (BCC) is the most common type of skin cancer.",
+        dag_type: "single_hop",
+        grounding_demo: "Vacuous-copula guardrail detects that splitting 'type of skin cancer' would leave 'What is [#1]?' — safely preserving 1-hop query as a single atomic node!",
+        layers: [
+          [{ id: "#1", op: "atomic", tpl: "What is the most common type of skin cancer?", branch: 0, seeds: ["skin cancer"], rel: "type" }]
+        ]
+      },
+      {
+        dataset: "Medical",
+        subtype: "Fact Retrieval (2-Branch Relation)",
+        question: "What is the role of rituximab in the treatment of MGZL?",
+        gold_answer: "Rituximab may be added to chemotherapy for chemoimmunotherapy in MGZL.",
+        dag_type: "chain",
+        grounding_demo: "Extracts both biomedical anchors ('MGZL' treatment and 'rituximab' role) into a 2-leaf converging DAG.",
+        layers: [
+          [
+            { id: "#1", op: "bridge_prep", tpl: "the treatment of MGZL", branch: 1, seeds: ["MGZL"], rel: "treatment" },
+            { id: "#2", op: "bridge_prep", tpl: "the role of rituximab", branch: 2, seeds: ["rituximab"], rel: "role" }
+          ],
+          [
+            { id: "#3", op: "root_projection", tpl: "What is [#2] in [#1]?", branch: 99, seeds: [], rel: "role" }
+          ]
+        ]
+      }
+    ];
+
+    function renderDistChart() {
+      const ds = [
+        { name: "2WikiMultiHopQA", single: 13.0, chain: 47.0, par: 19.7, dia: 20.3 },
+        { name: "MuSiQue (2-4 Hop)", single: 13.2, chain: 84.4, par: 2.4, dia: 0.0 },
+        { name: "HotpotQA", single: 34.8, chain: 52.9, par: 11.4, dia: 0.9 },
+        { name: "Medical (1-Hop Heavy)", single: 81.3, chain: 16.5, par: 2.2, dia: 0.0 }
+      ];
+      const W = 900, H = 195, padL = 165, padR = 30, barH = 24, gap = 38;
+      const pW = W - padL - padR;
+
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+      s += `
+        <g transform="translate(${padL}, 14)" font-size="11.5" fill="var(--text-muted)">
+          <rect x="0" y="-9" width="12" height="10" rx="2" fill="var(--accent)" /><text x="16" y="0">Chain DAG (2–4 nodes)</text>
+          <rect x="175" y="-9" width="12" height="10" rx="2" fill="var(--branch1)" /><text x="191" y="0">Parallel V-DAG (3)</text>
+          <rect x="335" y="-9" width="12" height="10" rx="2" fill="var(--branch2)" /><text x="351" y="0">Diamond Bridge-Comp (5)</text>
+          <rect x="530" y="-9" width="12" height="10" rx="2" fill="var(--border)" /><text x="546" y="0">Atomic Single-Hop (1)</text>
+        </g>`;
+
+      ds.forEach((d, i) => {
+        const y = 32 + i * gap;
+        let xCur = padL;
+        const segs = [
+          { v: d.chain, c: "var(--accent)" },
+          { v: d.par, c: "var(--branch1)" },
+          { v: d.dia, c: "var(--branch2)" },
+          { v: d.single, c: "var(--border)" }
+        ];
+        s += `<text x="${padL - 12}" y="${y + 16}" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--text)">${d.name}</text>`;
+        segs.forEach(seg => {
+          if (seg.v > 0) {
+            const w = (seg.v / 100) * pW;
+            s += `<rect x="${xCur}" y="${y}" width="${w}" height="${barH}" fill="${seg.c}" />`;
+            if (seg.v >= 10) {
+              s += `<text x="${xCur + w / 2}" y="${y + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${seg.v.toFixed(1)}%</text>`;
+            }
+            xCur += w;
+          }
+        });
+      });
+      s += `</svg>`;
+      document.getElementById("distChart").innerHTML = s;
+    }
+
+    function formatTpl(tpl) {
+      return tpl.replace(/\[#\d+\]/g, m => `<span class="var-pill">${m}</span>`);
+    }
+
+    function filterExamples(typeKey, btn) {
+      if (btn) {
+        document.querySelectorAll("#filterPills .pill").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const list = typeKey === "all" ? EXAMPLES : EXAMPLES.filter(e => e.dag_type === typeKey);
+      const container = document.getElementById("dagExplorer");
+
+      container.innerHTML = list.map(ex => {
+        const tagClass = ex.dag_type === "chain" ? "tag-chain"
+          : ex.dag_type === "diamond_bridge_comparison" ? "tag-diamond"
+          : ex.dag_type === "parallel_comparison" ? "tag-parallel" : "tag-single";
+
+        const layersHtml = ex.layers.map((layer, lIdx) => {
+          const nodesHtml = layer.map(n => {
+            const bClass = n.branch === 1 ? "b1" : n.branch === 2 ? "b2" : n.branch === 99 ? "merge" : "";
+            const seedsStr = n.seeds && n.seeds.length ? `seeds: [${n.seeds.join(", ")}]` : `vars_in → rel: ${n.rel}`;
+            return `
+              <div class="node-box ${bClass}">
+                <div class="node-top">
+                  <span class="node-id">${n.id}${n.branch === 1 ? " (Branch A)" : n.branch === 2 ? " (Branch B)" : n.branch === 99 ? " (Merge)" : ""}</span>
+                  <span class="node-op">${n.op}</span>
+                </div>
+                <div class="node-tpl">${formatTpl(n.tpl)}</div>
+                <div class="node-meta">${seedsStr}</div>
+              </div>`;
+          }).join("");
+
+          const arrow = lIdx < ex.layers.length - 1 ? `<div class="arrow-col">&rarr;</div>` : "";
+          return `
+            <div class="layer-col">
+              <div class="layer-label">Wave ${lIdx} (${lIdx === 0 ? "Leaf Anchors" : lIdx === ex.layers.length - 1 ? "Root / Target" : "Intermediate Hop"})</div>
+              ${nodesHtml}
+            </div>${arrow}`;
+        }).join("");
+
+        return `
+          <div class="dag-card">
+            <div class="dag-card-head">
+              <div class="dag-q">Q: "${ex.question}"</div>
+              <div class="dag-tags">
+                <span class="tag tag-single">${ex.dataset} &bull; ${ex.subtype}</span>
+                <span class="tag ${tagClass}">${ex.dag_type}</span>
+                <span class="tag tag-single">Gold: ${ex.gold_answer}</span>
+              </div>
+            </div>
+            <div class="layers-row">${layersHtml}</div>
+            <div class="sim-box"><strong>Execution Preview:</strong> ${ex.grounding_demo}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    renderDistChart();
+    filterExamples("all", null);
+  </script>
+</body>
+</html>

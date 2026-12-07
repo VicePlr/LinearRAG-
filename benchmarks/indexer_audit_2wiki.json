@@ -1,0 +1,74 @@
+{
+  "hardware": "Kaggle Cloud Xeon (4 vCPU)",
+  "dataset": "2wikimultihop",
+  "new_indexer_ner_link_sec": 1655.77,
+  "new_indexer_stats": {
+    "num_passages_indexed": 658,
+    "num_linked_sentences": 22130,
+    "num_total_canonical_entities": 50138,
+    "num_bridgeable_entities": 42310,
+    "num_isolated_temporal_literals": 7828,
+    "num_acronym_pairs": 315,
+    "explicit_entity_sentence_links": 105194,
+    "anaphoric_entity_sentence_links": 10100,
+    "acronym_alias_links": 4981,
+    "total_entity_sentence_links": 120275
+  },
+  "baseline_ner_stats": {
+    "num_linked_sentences": 21206,
+    "num_lowercased_entities": 40320,
+    "total_entity_sentence_links": 78769
+  },
+  "intrinsic_gold_triple_coverage": {
+    "baseline_spacy_ner": {
+      "total_gold_triples": 2507,
+      "all_triple_sentence_recall_pct": 43.44,
+      "bridge_hop_triples": 915,
+      "bridge_hop_sentence_recall_pct": 40.98,
+      "by_question_type_triple_recall_pct": {
+        "compositional": 27.36,
+        "comparison": 58.99,
+        "bridge_comparison": 56.86,
+        "inference": 8.8
+      }
+    },
+    "new_discourse_indexer": {
+      "total_gold_triples": 2507,
+      "all_triple_sentence_recall_pct": 53.61,
+      "bridge_hop_triples": 915,
+      "bridge_hop_sentence_recall_pct": 56.17,
+      "by_question_type_triple_recall_pct": {
+        "compositional": 45.52,
+        "comparison": 65.96,
+        "bridge_comparison": 61.18,
+        "inference": 21.76
+      }
+    },
+    "bridge_hop_gain_pct": 15.19,
+    "all_triple_gain_pct": 10.17
+  },
+  "case_study_lothair_ii": {
+    "baseline_sentences_for_lothair_ii": [
+      "he left three sons : waldrada was the mistress, and later the wife, of lothair ii of lotharingia.",
+      "he was a son of hucbert and married bertha, an illegitimate daughter of lothair ii, king of lothari",
+      "he was a son of hucbert and married bertha, an illegitimate daughter of lothair ii, king of lotharingia, who was renowned for her beauty and spirit.",
+      "lambert ( died after 938 ) was the second son of adalbert ii of tuscany and bertha, daughter of lothair ii of lotharingia.",
+      "lothair ii ( 835 – ) was the king of lotharingia from 855 until his death.",
+      "she was the second illegitimate daughter of lothair ii, king of lotharingia, by his concubine waldrada."
+    ],
+    "new_indexer_sentences_for_lothair_ii": [
+      "0:0:teutberga ( died 11 november 875 ) was a queen of lotharingia by marriage to lothair ii.",
+      "he left three sons : waldrada was the mistress, and later the wife, of lothair ii of lotharingia.",
+      "he was a son of hucbert and married bertha, an illegitimate daughter of lothair ii, king of lothari",
+      "he was a son of hucbert and married bertha, an illegitimate daughter of lothair ii, king of lotharingia, who was renowned for her beauty and spirit.",
+      "he was married to teutberga ( died 875 ), daughter of boso the elder.",
+      "he was the second son of emperor lothair i and ermengarde of tours.",
+      "lambert ( died after 938 ) was the second son of adalbert ii of tuscany and bertha, daughter of lothair ii of lotharingia.",
+      "lothair ii ( 835 – ) was the king of lotharingia from 855 until his death.",
+      "she was the second illegitimate daughter of lothair ii, king of lotharingia, by his concubine waldrada."
+    ],
+    "year_835_is_bridgeable_in_new_indexer": false,
+    "lothair_ii_idf_specificity": 0.76985,
+    "ermengarde_of_tours_idf_specificity": 0.890191
+  }
+}

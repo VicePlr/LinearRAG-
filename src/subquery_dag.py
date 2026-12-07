@@ -242,7 +242,7 @@ class SyntacticDAGDecomposer:
         seen = set()
 
         def add_ent(s: str):
-            s_clean = s.strip(" \"'?,.;:()[]")
+            s_clean = re.sub(r"(?:'s|’s)$", "", s.strip(" \"'?,.;:()[]")).strip()
             if not s_clean or len(s_clean) < 1:
                 return
             low = s_clean.lower()
@@ -391,31 +391,52 @@ class SyntacticDAGDecomposer:
         )
 
     def _detect_coordinated_entity_pair(self, q_clean: str, all_seeds: List[str]) -> Optional[Tuple[str, str, str]]:
+        def valid_pair(a: str, b: str) -> bool:
+            if not a or not b or len(a.split()) > 10 or len(b.split()) > 10:
+                return False
+            # Reject if an entity span accidentally swallowed a wh-word (e.g. "Kirkby Stephen via what")
+            a_toks = set(re.findall(r"[a-z]+", a.lower()))
+            b_toks = set(re.findall(r"[a-z]+", b.lower()))
+            return not (a_toks & WH_WORDS) and not (b_toks & WH_WORDS)
+
         # Pattern A: Trailing ", X or Y?" (e.g. "Which film has the director who is older, A or B?")
         m_trail = re.search(r",\s*([^,?]+?)\s+or\s+([^?]+?)\??$", q_clean, flags=re.IGNORECASE)
         if m_trail:
-            ea, eb = m_trail.group(1).strip(" \"'"), m_trail.group(2).strip(" \"'")
+            ea, eb = m_trail.group(1).strip(" \"',"), m_trail.group(2).strip(" \"',")
             shell = q_clean[: m_trail.start()].strip()
-            if ea and eb and len(ea.split()) <= 10 and len(eb.split()) <= 10:
+            if valid_pair(ea, eb):
                 return ea, eb, shell
 
-        # Pattern B: "out of X and Y" / "between X and Y"
-        m_out = re.search(r"\b(?:out of|between)\s+([^,?]+?)\s+and\s+([^?]+?)\??$", q_clean, flags=re.IGNORECASE)
+        # Pattern B: Comparative "out of X and Y" or leading "(In) between X and Y[,] which/who..."
+        m_out = re.search(r"\bout of\s+([^,?]+?)\s+and\s+([^?]+?)\??$", q_clean, flags=re.IGNORECASE)
         if m_out:
-            ea, eb = m_out.group(1).strip(" \"'"), m_out.group(2).strip(" \"'")
+            ea, eb = m_out.group(1).strip(" \"',"), m_out.group(2).strip(" \"',")
             shell = (q_clean[: m_out.start()] + " " + q_clean[m_out.end() :]).strip()
-            if ea and eb and len(ea.split()) <= 10 and len(eb.split()) <= 10:
+            if valid_pair(ea, eb):
                 return ea, eb, shell
 
-        # Pattern C: Yes/No or comparative with "both [class]? X and Y" or "Are/Do/Were X and Y ... same/both ..."
+        m_bet = re.search(
+            r"^(?:In\s+)?between\s+([^,?]+?)\s+and\s+([^,?]+?)[,\s]+((?:which|who|what).+?)\??$",
+            q_clean,
+            flags=re.IGNORECASE,
+        )
+        if m_bet:
+            ea, eb, shell = m_bet.group(1).strip(" \"',"), m_bet.group(2).strip(" \"',"), m_bet.group(3).strip()
+            if valid_pair(ea, eb):
+                return ea, eb, shell
+
+        # Pattern C: Yes/No or comparative with "both [role of]? [class]?[,] X and Y[,]"
         m_both = re.search(
-            r"^(?:Are|Were|Do|Did|Have|Has|Is|Was)\s+(?:both\s+(?:films|movies|songs|books|albums|cities|countries|people|men|women)?\s*)?([A-Z0-9\"'][^?]+?)\s+and\s+([A-Z0-9\"'][^?]+?)\s+(?:both\s+|have\s+|from\s+|in\s+|located\s+|born\s+|directed\s+|written\s+|performed\s+|created\s+)(.+?)\??$",
+            r"^(?:Are|Were|Do|Did|Have|Has|Is|Was)\s+(?:both\s+(?:(?:directors|performers|authors|creators|founders|mothers|fathers)\s+of\s+)?)?(?:(?:films|movies|songs|books|albums|cities|countries|people|men|women),?\s*)?([A-Z0-9\"'][^?]+?)\s+and\s+([A-Z0-9\"'][^?,]+?),?\s+(?:both\s+|have\s+|from\s+|in\s+|located\s+|born\s+|directed\s+|written\s+|performed\s+|created\s+)(.+?)\??$",
             q_clean,
         )
         if m_both:
-            ea, eb, rest = m_both.group(1).strip(" \"'"), m_both.group(2).strip(" \"'"), m_both.group(3)
-            if ea and eb and len(ea.split()) <= 8 and len(eb.split()) <= 8:
-                return ea, eb, rest
+            ea, eb = m_both.group(1).strip(" \"',"), m_both.group(2).strip(" \"',")
+            # Preserve prefix before entities too so shared bridge roles ("both directors of films") are kept!
+            prefix = q_clean[: m_both.start(1)]
+            shell = f"{prefix} {m_both.group(3)}".strip()
+            if valid_pair(ea, eb):
+                return ea, eb, shell
 
         return None
 
@@ -664,6 +685,17 @@ class SyntacticDAGDecomposer:
                             (token_depth(tok) + 1, -len(span), span.start_char, end_char, "bridge_prep", tok.lemma_)
                         )
 
+        # Explicit Surface Fallback for "the <role> of (film|song|book|album|movie) <Title>" when Title starts with a wh-word (e.g. "song When The Stars Go Blue")
+        m_work = re.search(
+            r"\b(the\s+[a-z]+\s+of\s+(?:film|movie|song|album|book|novel|series|show)\s+[A-Z][^?,]+?)(?=\?|$)",
+            text,
+        )
+        if m_work and not candidates:
+            s_c, e_c = m_work.start(1), m_work.end(1)
+            role_m = re.match(r"the\s+([a-z]+)\s+of", m_work.group(1).lower())
+            r_head = role_m.group(1) if role_m else "role"
+            return s_c, e_c, text[s_c:e_c], "bridge_prep", r_head
+
         if not candidates:
             return None
 
@@ -684,11 +716,15 @@ class SyntacticDAGDecomposer:
         return len(meaningful) == 0
 
     def _extract_root_predicate(self, doc) -> str:
+        sur_lows = {s.lower() for s in REVERSE_SURROGATE}
         for tok in doc:
             if tok.dep_ == "ROOT":
-                if tok.pos_ == "VERB" and tok.lemma_.lower() not in COPULA_AUX:
+                if tok.pos_ == "VERB" and tok.lemma_.lower() not in COPULA_AUX and tok.lemma_.lower() not in sur_lows:
                     return tok.lemma_.lower()
-                attrs = [c.text for c in tok.children if c.dep_ in {"attr", "acomp", "nsubj"} and c.text.lower() not in WH_WORDS]
+                attrs = [
+                    c.text for c in tok.children
+                    if c.dep_ in {"attr", "acomp", "nsubj"} and c.text.lower() not in WH_WORDS and c.text.lower() not in sur_lows
+                ]
                 if attrs:
                     return attrs[0].lower()
                 return tok.lemma_.lower()

@@ -1,0 +1,1386 @@
+{
+  "benchmarks": {
+    "2wikimultihop": {
+      "num_questions": 1000,
+      "total_sec": 91.26,
+      "avg_ms_per_query": 91.26,
+      "valid_acyclic_pct": 100.0,
+      "decomposed_multi_node_pct": 87.0,
+      "dag_type_distribution": {
+        "chain": 470,
+        "parallel_comparison": 197,
+        "diamond_bridge_comparison": 203,
+        "single_hop": 130
+      },
+      "num_nodes_distribution": {
+        "1": 130,
+        "2": 439,
+        "3": 227,
+        "4": 1,
+        "5": 203
+      },
+      "num_layers_distribution": {
+        "1": 130,
+        "2": 637,
+        "3": 233
+      },
+      "by_dataset_question_subtype": {
+        "compositional": {
+          "chain(nodes=2)": 328,
+          "chain(nodes=3)": 28,
+          "single_hop(nodes=1)": 56,
+          "chain(nodes=4)": 1
+        },
+        "comparison": {
+          "parallel_comparison(nodes=3)": 197,
+          "single_hop(nodes=1)": 43,
+          "chain(nodes=2)": 4
+        },
+        "bridge_comparison": {
+          "diamond_bridge_comparison(nodes=5)": 203,
+          "chain(nodes=2)": 13,
+          "single_hop(nodes=1)": 17,
+          "chain(nodes=3)": 2
+        },
+        "inference": {
+          "chain(nodes=2)": 94,
+          "single_hop(nodes=1)": 14
+        }
+      }
+    },
+    "hotpotqa": {
+      "num_questions": 1000,
+      "total_sec": 146.03,
+      "avg_ms_per_query": 146.03,
+      "valid_acyclic_pct": 100.0,
+      "decomposed_multi_node_pct": 65.2,
+      "dag_type_distribution": {
+        "chain": 529,
+        "single_hop": 348,
+        "parallel_comparison": 114,
+        "diamond_bridge_comparison": 9
+      },
+      "num_nodes_distribution": {
+        "1": 348,
+        "2": 341,
+        "3": 258,
+        "4": 44,
+        "5": 9
+      },
+      "num_layers_distribution": {
+        "1": 348,
+        "2": 496,
+        "3": 129,
+        "4": 27
+      },
+      "by_dataset_question_subtype": {
+        "bridge": {
+          "chain(nodes=2)": 335,
+          "single_hop(nodes=1)": 280,
+          "chain(nodes=3)": 143,
+          "chain(nodes=4)": 44,
+          "parallel_comparison(nodes=3)": 9
+        },
+        "comparison": {
+          "parallel_comparison(nodes=3)": 105,
+          "chain(nodes=3)": 1,
+          "single_hop(nodes=1)": 68,
+          "diamond_bridge_comparison(nodes=5)": 9,
+          "chain(nodes=2)": 6
+        }
+      }
+    },
+    "musique": {
+      "num_questions": 1000,
+      "total_sec": 196.06,
+      "avg_ms_per_query": 196.06,
+      "valid_acyclic_pct": 100.0,
+      "decomposed_multi_node_pct": 86.8,
+      "dag_type_distribution": {
+        "chain": 844,
+        "single_hop": 132,
+        "parallel_comparison": 24
+      },
+      "num_nodes_distribution": {
+        "1": 132,
+        "2": 373,
+        "3": 277,
+        "4": 218
+      },
+      "num_layers_distribution": {
+        "1": 132,
+        "2": 445,
+        "3": 292,
+        "4": 131
+      },
+      "by_dataset_question_subtype": {
+        "musique_2hop": {
+          "chain(nodes=2)": 297,
+          "single_hop(nodes=1)": 106,
+          "chain(nodes=4)": 23,
+          "chain(nodes=3)": 88,
+          "parallel_comparison(nodes=3)": 4
+        },
+        "musique_3hop1": {
+          "chain(nodes=2)": 52,
+          "chain(nodes=4)": 73,
+          "chain(nodes=3)": 109,
+          "single_hop(nodes=1)": 9
+        },
+        "musique_4hop2": {
+          "chain(nodes=3)": 3,
+          "chain(nodes=4)": 9,
+          "parallel_comparison(nodes=3)": 9,
+          "chain(nodes=2)": 4,
+          "single_hop(nodes=1)": 2
+        },
+        "musique_4hop1": {
+          "chain(nodes=3)": 29,
+          "chain(nodes=4)": 61,
+          "chain(nodes=2)": 11,
+          "single_hop(nodes=1)": 7
+        },
+        "musique_4hop3": {
+          "parallel_comparison(nodes=3)": 10,
+          "chain(nodes=4)": 17,
+          "chain(nodes=3)": 2,
+          "single_hop(nodes=1)": 1,
+          "chain(nodes=2)": 1
+        },
+        "musique_3hop2": {
+          "chain(nodes=4)": 35,
+          "chain(nodes=3)": 22,
+          "chain(nodes=2)": 8,
+          "single_hop(nodes=1)": 7,
+          "parallel_comparison(nodes=3)": 1
+        }
+      }
+    },
+    "medical": {
+      "num_questions": 2062,
+      "total_sec": 160.65,
+      "avg_ms_per_query": 77.91,
+      "valid_acyclic_pct": 100.0,
+      "decomposed_multi_node_pct": 18.67,
+      "dag_type_distribution": {
+        "single_hop": 1677,
+        "chain": 340,
+        "parallel_comparison": 45
+      },
+      "num_nodes_distribution": {
+        "1": 1677,
+        "2": 262,
+        "3": 84,
+        "4": 39
+      },
+      "num_layers_distribution": {
+        "1": 1677,
+        "2": 309,
+        "3": 40,
+        "4": 36
+      },
+      "by_dataset_question_subtype": {
+        "Fact Retrieval": {
+          "single_hop(nodes=1)": 969,
+          "chain(nodes=2)": 109,
+          "parallel_comparison(nodes=3)": 17,
+          "chain(nodes=3)": 3
+        },
+        "Complex Reasoning": {
+          "single_hop(nodes=1)": 382,
+          "chain(nodes=2)": 97,
+          "chain(nodes=4)": 2,
+          "chain(nodes=3)": 12,
+          "parallel_comparison(nodes=3)": 16
+        },
+        "Contextual Summarize": {
+          "single_hop(nodes=1)": 240,
+          "chain(nodes=2)": 39,
+          "parallel_comparison(nodes=3)": 10
+        },
+        "Creative Generation": {
+          "single_hop(nodes=1)": 86,
+          "chain(nodes=3)": 24,
+          "chain(nodes=4)": 37,
+          "chain(nodes=2)": 17,
+          "parallel_comparison(nodes=3)": 2
+        }
+      }
+    }
+  },
+  "showcase_examples": {
+    "2wikimultihop": [
+      {
+        "original_question": "When did Lothair Ii's mother die?",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Lothair Ii's mother",
+            "operator": "bridge_poss",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Lothair Ii's",
+              "Lothair Ii"
+            ],
+            "target_relation": "mother"
+          },
+          {
+            "id": "#2",
+            "template": "When did [#1] die?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "die"
+          }
+        ],
+        "gold_answer": "20 March 851",
+        "gold_question_type": "compositional"
+      },
+      {
+        "original_question": "Which film was released first, Aas Ka Panchhi or Phoolwari?",
+        "dag_type": "parallel_comparison",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 2,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "publication or release date of Aas Ka Panchhi",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 1,
+            "seed_entities": [
+              "Aas Ka Panchhi"
+            ],
+            "target_relation": "publication or release date"
+          },
+          {
+            "id": "#2",
+            "template": "publication or release date of Phoolwari",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 2,
+            "seed_entities": [
+              "Phoolwari"
+            ],
+            "target_relation": "publication or release date"
+          },
+          {
+            "id": "#3",
+            "template": "Compare [#1] and [#2]: Which film was released first, Aas Ka Panchhi or Phoolwari?",
+            "operator": "comparison_merge",
+            "depends_on": [
+              "#1",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "compare"
+          }
+        ],
+        "gold_answer": "Phoolwari",
+        "gold_question_type": "comparison"
+      },
+      {
+        "original_question": "What is the place of birth of the performer of song Changed It?",
+        "dag_type": "chain",
+        "num_nodes": 3,
+        "num_layers": 3,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "song Changed It",
+            "operator": "bridge_relcl",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Changed It"
+            ],
+            "target_relation": "song"
+          },
+          {
+            "id": "#2",
+            "template": "the performer of [#1]",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "performer"
+          },
+          {
+            "id": "#3",
+            "template": "What is the place of birth of [#2]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "place"
+          }
+        ],
+        "gold_answer": "Port of Spain",
+        "gold_question_type": "compositional"
+      },
+      {
+        "original_question": "Which film has the director who is older, God'S Gift To Women or Aldri Annet Enn Bråk?",
+        "dag_type": "diamond_bridge_comparison",
+        "num_nodes": 5,
+        "num_layers": 3,
+        "num_branches": 2,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "director of God'S Gift To Women",
+            "operator": "bridge_branch",
+            "depends_on": [],
+            "branch_id": 1,
+            "seed_entities": [
+              "God'S Gift To Women"
+            ],
+            "target_relation": "director"
+          },
+          {
+            "id": "#2",
+            "template": "director of Aldri Annet Enn Bråk",
+            "operator": "bridge_branch",
+            "depends_on": [],
+            "branch_id": 2,
+            "seed_entities": [
+              "Aldri Annet Enn Bråk"
+            ],
+            "target_relation": "director"
+          },
+          {
+            "id": "#3",
+            "template": "date of birth of [#1]",
+            "operator": "attribute_hop",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 1,
+            "seed_entities": [],
+            "target_relation": "date of birth"
+          },
+          {
+            "id": "#4",
+            "template": "date of birth of [#2]",
+            "operator": "attribute_hop",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 2,
+            "seed_entities": [],
+            "target_relation": "date of birth"
+          },
+          {
+            "id": "#5",
+            "template": "Compare [#3] and [#4]: Which film has the director who is older, God'S Gift To Women or Aldri Annet Enn Bråk?",
+            "operator": "comparison_merge",
+            "depends_on": [
+              "#3",
+              "#4"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "compare"
+          }
+        ],
+        "gold_answer": "God'S Gift To Women",
+        "gold_question_type": "bridge_comparison"
+      },
+      {
+        "original_question": "Who is Raghnall Mac Ruaidhrí's paternal grandfather?",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Raghnall Mac Ruaidhrí's's father",
+            "operator": "lexical_unfold",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Raghnall Mac Ruaidhrí's"
+            ],
+            "target_relation": "father"
+          },
+          {
+            "id": "#2",
+            "template": "Who is [#1]'s father?",
+            "operator": "lexical_unfold",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "father"
+          }
+        ],
+        "gold_answer": "Ailéan mac Ruaidhrí",
+        "gold_question_type": "inference"
+      },
+      {
+        "original_question": "What nationality is the performer of song When The Stars Go Blue?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "What nationality is the performer of song When The Stars Go Blue?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "When The Stars Go Blue"
+            ],
+            "target_relation": "nationality"
+          }
+        ],
+        "gold_answer": "America",
+        "gold_question_type": "compositional"
+      },
+      {
+        "original_question": "Do both directors of films Wrong Turn 5: Bloodlines and Dark River (2017 Film) have the same nationality?",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "both directors of films Wrong Turn 5: Bloodlines and Dark River (2017 Film)",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Wrong Turn 5: Bloodlines",
+              "Dark River",
+              "Wrong Turn 5",
+              "Bloodlines",
+              "Film"
+            ],
+            "target_relation": "director"
+          },
+          {
+            "id": "#2",
+            "template": "Do [#1] have the same nationality?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "entityalpha"
+          }
+        ],
+        "gold_answer": "no",
+        "gold_question_type": "bridge_comparison"
+      },
+      {
+        "original_question": "Are both movies, Naked Tango and Algiers (Film), from the same country?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Are both movies, Naked Tango and Algiers (Film), from the same country?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Naked Tango",
+              "Algiers",
+              "Film",
+              "Tango"
+            ],
+            "target_relation": "both"
+          }
+        ],
+        "gold_answer": "yes",
+        "gold_question_type": "comparison"
+      }
+    ],
+    "hotpotqa": [
+      {
+        "original_question": "what is one of the stars of The Newcomers known for",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "the stars of The Newcomers",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "The Newcomers",
+              "Newcomers"
+            ],
+            "target_relation": "star"
+          },
+          {
+            "id": "#2",
+            "template": "what is one of [#1] known for",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "know"
+          }
+        ],
+        "gold_answer": "superhero roles as the Marvel Comics",
+        "gold_question_type": "bridge"
+      },
+      {
+        "original_question": "The Distribution of Industry act was passed by a man who was prime minister when?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "The Distribution of Industry act was passed by a man who was prime minister when?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "The Distribution of Industry act",
+              "Industry a",
+              "Distribution",
+              "Industry"
+            ],
+            "target_relation": "pass"
+          }
+        ],
+        "gold_answer": "1945 to 1951",
+        "gold_question_type": "bridge"
+      },
+      {
+        "original_question": "Which Walt Disney film was produced first, The Apple Dumpling Gang or Something Wicked This Way Comes?",
+        "dag_type": "parallel_comparison",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 2,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "produce of The Apple Dumpling Gang",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 1,
+            "seed_entities": [
+              "The Apple Dumpling Gang"
+            ],
+            "target_relation": "produce"
+          },
+          {
+            "id": "#2",
+            "template": "produce of Something Wicked This Way Comes",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 2,
+            "seed_entities": [
+              "Something Wicked This Way Comes"
+            ],
+            "target_relation": "produce"
+          },
+          {
+            "id": "#3",
+            "template": "Compare [#1] and [#2]: Which Walt Disney film was produced first, The Apple Dumpling Gang or Something Wicked This Way Comes?",
+            "operator": "comparison_merge",
+            "depends_on": [
+              "#1",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "compare"
+          }
+        ],
+        "gold_answer": "The Apple Dumpling Gang",
+        "gold_question_type": "comparison"
+      },
+      {
+        "original_question": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed what?",
+        "dag_type": "chain",
+        "num_nodes": 3,
+        "num_layers": 3,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "a Jamaican cricketer who is a right-handed what",
+            "operator": "bridge_relcl",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Jamaican"
+            ],
+            "target_relation": "cricketer"
+          },
+          {
+            "id": "#2",
+            "template": "the debut of [#1]",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "debut"
+          },
+          {
+            "id": "#3",
+            "template": "The 2000 ICC KnockOut Trophy was [#2]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [
+              "ICC KnockOut Trophy"
+            ],
+            "target_relation": "trophy"
+          }
+        ],
+        "gold_answer": "middle order batsman",
+        "gold_question_type": "bridge"
+      },
+      {
+        "original_question": "Sand Mountainis part of the southern tip of a mountain chain in which part of North America ?",
+        "dag_type": "chain",
+        "num_nodes": 4,
+        "num_layers": 4,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "part of North America",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "North America"
+            ],
+            "target_relation": "part"
+          },
+          {
+            "id": "#2",
+            "template": "a mountain chain in which [#1]",
+            "operator": "bridge_relcl",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "chain"
+          },
+          {
+            "id": "#3",
+            "template": "the southern tip of [#2]",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "tip"
+          },
+          {
+            "id": "#4",
+            "template": "Sand Mountainis part of [#3] ?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#3"
+            ],
+            "branch_id": 0,
+            "seed_entities": [
+              "Sand Mountainis"
+            ],
+            "target_relation": "part"
+          }
+        ],
+        "gold_answer": "eastern North America",
+        "gold_question_type": "bridge"
+      },
+      {
+        "original_question": "In between Polytechnic University of the Philippines and California Polytechnic State University which was founded as a vocational high school?",
+        "dag_type": "chain",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Polytechnic University of the Philippines",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Polytechnic University of the Philippines",
+              "Polytechnic University",
+              "Philippines"
+            ],
+            "target_relation": "University"
+          },
+          {
+            "id": "#2",
+            "template": "California Polytechnic State University which was founded as a vocational high school",
+            "operator": "bridge_relcl",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "California Polytechnic State University"
+            ],
+            "target_relation": "University"
+          },
+          {
+            "id": "#3",
+            "template": "In between [#1] and [#2]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "in"
+          }
+        ],
+        "gold_answer": "California Polytechnic State University",
+        "gold_question_type": "comparison"
+      },
+      {
+        "original_question": "In what city can a person find both the Nusretiye Clock Tower and the Eski Imaret Mosque be found?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "In what city can a person find both the Nusretiye Clock Tower and the Eski Imaret Mosque be found?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "the Nusretiye Clock Tower",
+              "the Eski Imaret Mosque",
+              "Nusretiye Clock Tower",
+              "Eski Imaret Mosque"
+            ],
+            "target_relation": "find"
+          }
+        ],
+        "gold_answer": "Istanbul, Turkey",
+        "gold_question_type": "comparison"
+      },
+      {
+        "original_question": "Cliburn railway station was a station situated on This railway that ran between Clifton Junction near Penrith and Kirkby Stephen via what?",
+        "dag_type": "parallel_comparison",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 2,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "station of Clifton Junction near Penrith",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 1,
+            "seed_entities": [
+              "Clifton Junction near Penrith"
+            ],
+            "target_relation": "station"
+          },
+          {
+            "id": "#2",
+            "template": "station of Kirkby Stephen via what",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 2,
+            "seed_entities": [
+              "Kirkby Stephen via what"
+            ],
+            "target_relation": "station"
+          },
+          {
+            "id": "#3",
+            "template": "Compare [#1] and [#2]: Cliburn railway station was a station situated on This railway that ran between Clifton Junction near Penrith and Kirkby Stephen via what?",
+            "operator": "comparison_merge",
+            "depends_on": [
+              "#1",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "compare"
+          }
+        ],
+        "gold_answer": "Appleby-in-Westmorland",
+        "gold_question_type": "bridge"
+      }
+    ],
+    "musique": [
+      {
+        "original_question": "When was the person who Messi's goals in Copa del Rey compared to get signed by Barcelona?",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Messi's goals",
+            "operator": "bridge_poss",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Messi"
+            ],
+            "target_relation": "goal"
+          },
+          {
+            "id": "#2",
+            "template": "When was the person who [#1] in Copa del Rey compared to get signed by Barcelona?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [
+              "Copa del Rey",
+              "Barcelona"
+            ],
+            "target_relation": "person"
+          }
+        ],
+        "gold_answer": "June 1982",
+        "gold_question_type": ""
+      },
+      {
+        "original_question": "When was the region immediately north of the region where Israel is located and the location of the Battle of Qurah and Umm al Maradim created?",
+        "dag_type": "chain",
+        "num_nodes": 3,
+        "num_layers": 3,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "the Battle of Qurah and Umm al Maradim",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "the Battle of Qurah",
+              "Umm al Maradim",
+              "Qurah and Umm a",
+              "Battle",
+              "Qurah"
+            ],
+            "target_relation": "Battle"
+          },
+          {
+            "id": "#2",
+            "template": "the location of [#1]",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "location"
+          },
+          {
+            "id": "#3",
+            "template": "When was the region immediately north of the region where Israel is located and [#2] created?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [
+              "Israel"
+            ],
+            "target_relation": "region"
+          }
+        ],
+        "gold_answer": "1930",
+        "gold_question_type": ""
+      },
+      {
+        "original_question": "When did the explorer reach the city where the headquarters of the only group larger than Vilaiyaadu Mankatha's record label is located?",
+        "dag_type": "chain",
+        "num_nodes": 4,
+        "num_layers": 4,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Vilaiyaadu Mankatha's record label",
+            "operator": "bridge_poss",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Vilaiyaadu Mankatha's",
+              "Vilaiyaadu Mankatha"
+            ],
+            "target_relation": "label"
+          },
+          {
+            "id": "#2",
+            "template": "the headquarters of the only group larger than [#1]",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "headquarter"
+          },
+          {
+            "id": "#3",
+            "template": "the city where [#2] is located",
+            "operator": "bridge_relcl",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "city"
+          },
+          {
+            "id": "#4",
+            "template": "When did the explorer reach [#3]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#3"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "reach"
+          }
+        ],
+        "gold_answer": "August 3, 1769",
+        "gold_question_type": ""
+      },
+      {
+        "original_question": "What is the Till dom ensamma performer's birth date?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "What is the Till dom ensamma performer's birth date?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "Till"
+            ],
+            "target_relation": "date"
+          }
+        ],
+        "gold_answer": "11 September 1962",
+        "gold_question_type": ""
+      },
+      {
+        "original_question": "How were the people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the country between Thailand and A Lim's country?",
+        "dag_type": "parallel_comparison",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 2,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "country or nationality of Thailand",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 1,
+            "seed_entities": [
+              "Thailand"
+            ],
+            "target_relation": "country or nationality"
+          },
+          {
+            "id": "#2",
+            "template": "country or nationality of A Lim's country",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 2,
+            "seed_entities": [
+              "A Lim's country"
+            ],
+            "target_relation": "country or nationality"
+          },
+          {
+            "id": "#3",
+            "template": "Compare [#1] and [#2]: How were the people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the country between Thailand and A Lim's country?",
+            "operator": "comparison_merge",
+            "depends_on": [
+              "#1",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "compare"
+          }
+        ],
+        "gold_answer": "The dynasty regrouped and defeated the Portuguese",
+        "gold_question_type": ""
+      }
+    ],
+    "medical": [
+      {
+        "original_question": "What is the most common type of skin cancer?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "What is the most common type of skin cancer?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "type"
+          }
+        ],
+        "gold_answer": "Basal cell carcinoma (BCC) is the most common type of skin cancer.",
+        "gold_question_type": "Fact Retrieval"
+      },
+      {
+        "original_question": "Is immune suppression a risk factor for BCC?",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "a risk factor for BCC",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "BCC"
+            ],
+            "target_relation": "factor"
+          },
+          {
+            "id": "#2",
+            "template": "Is immune suppression [#1]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "suppression"
+          }
+        ],
+        "gold_answer": "Immune suppression is a risk factor for BCC.",
+        "gold_question_type": "Fact Retrieval"
+      },
+      {
+        "original_question": "What is the relationship between organ transplant and BCC risk?",
+        "dag_type": "parallel_comparison",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 2,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "relationship of organ transplant",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 1,
+            "seed_entities": [
+              "organ transplant"
+            ],
+            "target_relation": "relationship"
+          },
+          {
+            "id": "#2",
+            "template": "relationship of BCC risk",
+            "operator": "parallel_branch",
+            "depends_on": [],
+            "branch_id": 2,
+            "seed_entities": [
+              "BCC risk"
+            ],
+            "target_relation": "relationship"
+          },
+          {
+            "id": "#3",
+            "template": "Compare [#1] and [#2]: What is the relationship between organ transplant and BCC risk?",
+            "operator": "comparison_merge",
+            "depends_on": [
+              "#1",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "compare"
+          }
+        ],
+        "gold_answer": "Organ transplant is a risk factor for BCC.",
+        "gold_question_type": "Fact Retrieval"
+      },
+      {
+        "original_question": "What is the role of rituximab in the treatment of MGZL?",
+        "dag_type": "chain",
+        "num_nodes": 3,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "the treatment of MGZL",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "MGZL"
+            ],
+            "target_relation": "treatment"
+          },
+          {
+            "id": "#2",
+            "template": "the role of rituximab",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "rituximab"
+            ],
+            "target_relation": "role"
+          },
+          {
+            "id": "#3",
+            "template": "What is [#2] in [#1]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#2",
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "entitybeta"
+          }
+        ],
+        "gold_answer": "Rituximab may be added to chemotherapy for chemoimmunotherapy in MGZL.",
+        "gold_question_type": "Fact Retrieval"
+      },
+      {
+        "original_question": "Why is a patient with fair skin and a history of organ transplant at particularly high risk for developing basal cell carcinoma?",
+        "dag_type": "single_hop",
+        "num_nodes": 1,
+        "num_layers": 1,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "Why is a patient with fair skin and a history of organ transplant at particularly high risk for developing basal cell carcinoma?",
+            "operator": "atomic",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "patient"
+          }
+        ],
+        "gold_answer": "Because both fair skin and immune suppression from organ transplant are independent risk factors for BCC.",
+        "gold_question_type": "Complex Reasoning"
+      },
+      {
+        "original_question": "Which combination of risk factors should prompt earlier and more frequent skin exams for BCC?",
+        "dag_type": "chain",
+        "num_nodes": 2,
+        "num_layers": 2,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "earlier and more frequent skin exams for BCC",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "BCC"
+            ],
+            "target_relation": "exam"
+          },
+          {
+            "id": "#2",
+            "template": "Which combination of risk factors should prompt [#1]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "prompt"
+          }
+        ],
+        "gold_answer": "A combination of older age, fair skin, and family history of skin cancer should prompt more frequent skin exams.",
+        "gold_question_type": "Complex Reasoning"
+      },
+      {
+        "original_question": "Why is annual follow-up with full skin exams critical for patients with a history of BCC?",
+        "dag_type": "chain",
+        "num_nodes": 4,
+        "num_layers": 3,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "a history of BCC",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "BCC"
+            ],
+            "target_relation": "history"
+          },
+          {
+            "id": "#2",
+            "template": "patients with [#1]",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "patient"
+          },
+          {
+            "id": "#3",
+            "template": "annual follow-up with full skin exams",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "annual"
+            ],
+            "target_relation": "up"
+          },
+          {
+            "id": "#4",
+            "template": "Why is [#3] critical for [#2]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#3",
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "entitygamma"
+          }
+        ],
+        "gold_answer": "Because recurrence can occur at the original site or spread, so annual full skin exams help detect new or returning lesions.",
+        "gold_question_type": "Complex Reasoning"
+      },
+      {
+        "original_question": "Why might systemic therapy be considered for a patient with BCC that has spread to distant sites?",
+        "dag_type": "chain",
+        "num_nodes": 3,
+        "num_layers": 3,
+        "num_branches": 1,
+        "is_valid_dag": true,
+        "nodes": [
+          {
+            "id": "#1",
+            "template": "a patient with BCC",
+            "operator": "bridge_prep",
+            "depends_on": [],
+            "branch_id": 0,
+            "seed_entities": [
+              "BCC"
+            ],
+            "target_relation": "patient"
+          },
+          {
+            "id": "#2",
+            "template": "systemic therapy be considered for [#1] that has spread to distant sites",
+            "operator": "bridge_prep",
+            "depends_on": [
+              "#1"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "therapy"
+          },
+          {
+            "id": "#3",
+            "template": "Why might [#2]?",
+            "operator": "root_projection",
+            "depends_on": [
+              "#2"
+            ],
+            "branch_id": 0,
+            "seed_entities": [],
+            "target_relation": "entitybeta"
+          }
+        ],
+        "gold_answer": "Because systemic therapy is a treatment option for BCC that has recurred or spread to distant sites.",
+        "gold_question_type": "Complex Reasoning"
+      }
+    ]
+  }
+}

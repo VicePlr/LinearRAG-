@@ -1,0 +1,11 @@
+{
+  "id": "hongtrnghiu/linearrag-test-dag-decomp",
+  "title": "LinearRAG Test DAG Decomp",
+  "code_file": "run_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true
+}
